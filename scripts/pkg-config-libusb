@@ -1,0 +1,24 @@
+#!/bin/sh
+# pkg-config 替身：只为 libusb-1.0 服务，且强制静态链接。
+# 原因：本机没装 pkgconf（brew 写 /opt/homebrew/var/homebrew/locks 被系统拒绝），
+#      而 ganeshrvel/usb 的 cgo 指令依赖 pkg-config 解析 libusb 路径。
+# 用法：PKG_CONFIG=<repo>/scripts/pkg-config-libusb go build ...
+LIBUSB_PREFIX="${LIBUSB_PREFIX:-/opt/homebrew}"
+
+for a in "$@"; do
+  case "$a" in
+    --exists) exit 0 ;;
+    --modversion) echo "1.0.27"; exit 0 ;;
+    --cflags) echo "-I${LIBUSB_PREFIX}/include/libusb-1.0"; exit 0 ;;
+    --libs)
+      # 静态库优先进链接行，避免产物依赖 Homebrew 的 libusb-1.0.0.dylib
+      if [ -f "${LIBUSB_PREFIX}/lib/libusb-1.0.a" ]; then
+        echo "${LIBUSB_PREFIX}/lib/libusb-1.0.a -framework IOKit -framework CoreFoundation -framework Security"
+      else
+        echo "-L${LIBUSB_PREFIX}/lib -lusb-1.0 -framework IOKit -framework CoreFoundation"
+      fi
+      exit 0 ;;
+    --variable=*) echo "${LIBUSB_PREFIX}"; exit 0 ;;
+  esac
+done
+echo "-I${LIBUSB_PREFIX}/include/libusb-1.0 ${LIBUSB_PREFIX}/lib/libusb-1.0.a -framework IOKit -framework CoreFoundation"

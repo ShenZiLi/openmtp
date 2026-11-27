@@ -72,3 +72,6 @@ tmp/*
 *.js.LICENSE.txt
 *.prod.js.LICENSE.txt
 install-forceful-dev.md
+
+# Go 内核构建中间产物
+*-go-tmp-umask
