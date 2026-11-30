@@ -32,7 +32,15 @@ jobs:
         run: yarn build-no-verify
 
       - name: Package macOS app
-        run: yarn package-mac-without-notarize-no-verify
+        run: |
+          cat > unsigned-builder-config.js <<'EOF'
+          const base = require('./electron-builder-config.js')();
+          module.exports = {
+            ...base,
+            mac: { ...base.mac, identity: null, hardenedRuntime: false },
+          };
+          EOF
+          npx electron-builder --config unsigned-builder-config.js build --mac --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
