@@ -38,7 +38,8 @@ jobs:
           module.exports = {
             ...base,
             forceCodeSigning: false,
-            mac: { ...base.mac, identity: null, hardenedRuntime: false },
+            afterSign: null,
+            mac: { ...base.mac, identity: null, hardenedRuntime: false, notarize: false },
           };
           EOF
           npx electron-builder --config unsigned-builder-config.js build --mac --publish never
