@@ -37,6 +37,7 @@ jobs:
           const base = require('./electron-builder-config.js')();
           module.exports = {
             ...base,
+            forceCodeSigning: false,
             mac: { ...base.mac, identity: null, hardenedRuntime: false },
           };
           EOF
