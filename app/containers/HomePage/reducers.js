@@ -5,9 +5,7 @@ import {
   faCog,
   faPlug,
   faArrowLeft,
-  faQuestionCircle,
 } from '@fortawesome/free-solid-svg-icons';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { actionTypes } from './actions';
 import { PATHS } from '../../constants/paths';
 import {
@@ -77,20 +75,10 @@ export const initialState = {
         label: '删除',
         icon: faTrashAlt,
       },
-      gitHub: {
-        enabled: true,
-        label: 'GitHub',
-        icon: faGithub,
-      },
       settings: {
         enabled: true,
         label: '设置',
         icon: faCog,
-      },
-      faqs: {
-        enabled: true,
-        label: '帮助与常见问题',
-        icon: faQuestionCircle,
       },
     },
     [DEVICE_TYPE.mtp]: {

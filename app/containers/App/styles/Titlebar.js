@@ -4,7 +4,10 @@ export const styles = (theme) => {
   return {
     root: {
       width: `100%`,
-      height: 14,
+      height: 37,
+      padding: '0 84px',
+      borderBottom: `1px solid ${theme.palette.glass.border}`,
+      backgroundImage: 'var(--app-glass-tint)',
       textAlign: 'center',
       ...mixins({ theme }).appDragEnable,
       ...mixins({ theme }).center,
@@ -14,7 +17,9 @@ export const styles = (theme) => {
       width: `100%`,
       textAlign: 'center',
       color: theme.palette.lightText1Color,
-      fontWeight: 'bold',
+      fontWeight: 600,
+      overflow: 'hidden',
+      whiteSpace: 'nowrap',
       fontSize: '12px',
     },
     deviceModel: {

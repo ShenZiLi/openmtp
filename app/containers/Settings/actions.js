@@ -227,19 +227,6 @@ export function setCommonSettings(
   }
 
   return async (dispatch) => {
-    // key == [mtpMode] is handled separately, so skip it
-    if (key !== 'mtpMode') {
-      if (key === 'enableAnalytics' && !value) {
-        // if the [key] == [enableAnalytics] and it is toggled on, report it
-        analyticsService.sendEvent(EVENT_TYPE.TOOLBAR_SETTINGS_CHANGE, {
-          key,
-          value,
-          isCommonSettings: true,
-          deviceType,
-        });
-      }
-    }
-
     dispatch({
       type: actionTypes.COMMON_SETTINGS,
       deviceType,
@@ -259,17 +246,12 @@ export function setCommonSettings(
 
     // key == [mtpMode] is handled separately, so skip it
     if (key !== 'mtpMode') {
-      // if the [key] == [enableAnalytics] and it is toggled off, report it
-      // log for all other keys
-      // note: if [enableAnalytics] is false then reporting is automatically disabled by [AnalyticsService] itself.
-      if (key !== 'enableAnalytics' || (key === 'enableAnalytics' && value)) {
-        analyticsService.sendEvent(EVENT_TYPE.TOOLBAR_SETTINGS_CHANGE, {
-          key,
-          value,
-          isCommonSettings: true,
-          deviceType,
-        });
-      }
+      analyticsService.sendEvent(EVENT_TYPE.TOOLBAR_SETTINGS_CHANGE, {
+        key,
+        value,
+        isCommonSettings: true,
+        deviceType,
+      });
     }
   };
 }

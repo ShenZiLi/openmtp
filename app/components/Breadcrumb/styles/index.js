@@ -4,16 +4,14 @@ export const styles = (theme) => {
   return {
     root: {
       width: `100%`,
-      height: `100%`,
     },
 
     rootBreadcrumbs: {
       width: `100%`,
-      height: `100%`,
     },
 
     breadcrumb: {
-      padding: '10px 15px',
+      padding: '7px 12px',
       backgroundColor: theme.palette.background.paper,
       display: 'flex',
       alignItems: 'center',
@@ -22,10 +20,10 @@ export const styles = (theme) => {
 
     breadcrumbLi: {
       display: 'inline-block',
-      padding: '0 2px 4px 2px',
+      padding: '0 2px',
       overflow: 'hidden',
-      fontSize: 14,
-      maxWidth: 59,
+      fontSize: 13,
+      maxWidth: 104,
       whiteSpace: 'nowrap',
       textOverflow: 'ellipsis',
     },

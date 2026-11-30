@@ -19,12 +19,7 @@ import { nonBootableDeviceWindow } from './helpers/createWindows';
 import { APP_TITLE } from './constants/meta';
 import { isPackaged } from './utils/isPackaged';
 import { getWindowBackgroundColor } from './helpers/windowHelper';
-import {
-  APP_THEME_MODE_TYPE,
-  DEVICE_TYPE,
-  MTP_MODE,
-  USB_HOTPLUG_EVENTS,
-} from './enums';
+import { DEVICE_TYPE, MTP_MODE, USB_HOTPLUG_EVENTS } from './enums';
 import fileExplorerController from './data/file-explorer/controllers/FileExplorerController';
 import { getEnablePrereleaseUpdatesSetting } from './helpers/settings';
 import { getRemoteWindow } from './helpers/remoteWindowHelpers';
@@ -358,20 +353,8 @@ if (!isDeviceBootable) {
   });
 
   nativeTheme.on('updated', () => {
-    const setting = settingsStorage.getItems(['appThemeMode']);
-
-    // if the app theme is 'auto' and if the os theme has changed
-    // then refresh the app theme
-    if (setting.appThemeMode !== APP_THEME_MODE_TYPE.auto) {
-      return;
-    }
-
-    if (!mainWindow) {
-      return;
-    }
-
-    mainWindow?.webContents?.send('nativeThemeUpdated', {
-      shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
+    BrowserWindow.getAllWindows().forEach((window) => {
+      window.webContents.send('nativeThemeUpdated');
     });
   });
 }

@@ -298,14 +298,12 @@ class FileExplorerBodyRender extends PureComponent {
         }
         className={styles.root}
         elevation={0}
-        square
       >
         <div
           tabIndex={-1}
           id={this.fileExplorerBodyWrapperId}
           className={classNames(styles.tableWrapper, {
             [`onHoverDropZone`]: onHoverDropZoneActivate(deviceType),
-            [`statusBarActive`]: isStatusBarEnabled,
           })}
           onContextMenu={(event) =>
             onContextMenuClick(event, {}, { ...this.tableData() }, _eventTarget)

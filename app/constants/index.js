@@ -4,7 +4,7 @@
  */
 
 import { PATHS } from './paths';
-import { DEVICE_TYPE } from '../enums';
+import { DEVICE_TYPE, MTP_MODE } from '../enums';
 
 export const OS_ARCH_TYPE = {
   amd64: 'amd64',
@@ -36,6 +36,11 @@ export const KALAM_SEG5_MACOS_VERSION_RANGE = `>=26`;
 export const DEVICES_DEFAULT_PATH = {
   [DEVICE_TYPE.mtp]: '/',
   [DEVICE_TYPE.local]: PATHS.homeDir,
+};
+
+export const MTP_MODE_LABELS = {
+  [MTP_MODE.kalam]: 'Kalam（快速）',
+  [MTP_MODE.legacy]: 'Legacy（兼容）',
 };
 
 export const DEVICES_LABEL = {

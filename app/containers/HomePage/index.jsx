@@ -1,5 +1,4 @@
 import React, { PureComponent, Fragment } from 'react';
-import classnames from 'classnames';
 import { withStyles } from '@material-ui/core/styles';
 import { connect } from 'react-redux';
 import FileExplorer from './components/FileExplorer';
@@ -18,28 +17,24 @@ class Home extends PureComponent {
     const { classes: styles } = this.props;
 
     return (
-      <div className={styles.splitPane}>
+      <section className={styles.splitPane} aria-label="电脑文件">
         <ToolbarAreaPane showMenu deviceType={DEVICE_TYPE.local} />
         <FileExplorer hideColList={[]} deviceType={DEVICE_TYPE.local} />
-      </div>
+      </section>
     );
   };
 
   RenderMtpPane = () => {
-    const { classes: styles, showLocalPane, mtpMode } = this.props;
+    const { classes: styles, mtpMode } = this.props;
 
     return (
-      <div
-        className={classnames(styles.splitPane, {
-          [styles.singlePane]: !showLocalPane,
-        })}
-      >
+      <section className={styles.splitPane} aria-label="手机文件">
         <ToolbarAreaPane showMenu={false} deviceType={DEVICE_TYPE.mtp} />
         <FileExplorer
           hideColList={mtpMode === MTP_MODE.legacy ? ['size'] : []}
           deviceType={DEVICE_TYPE.mtp}
         />
-      </div>
+      </section>
     );
   };
 

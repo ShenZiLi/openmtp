@@ -59,13 +59,13 @@ export default ({ theme }) => {
       borderColor: theme.palette.secondary.main,
       color: theme.palette.btnTextColor,
       '&:hover': {
-        backgroundColor: '#0069d9',
-        borderColor: '#0062cc',
+        backgroundColor: theme.palette.secondary.light,
+        borderColor: theme.palette.secondary.main,
       },
       '&:active': {
         boxShadow: 'none',
-        backgroundColor: '#0062cc',
-        borderColor: '#005cbf',
+        backgroundColor: theme.palette.secondary.main,
+        borderColor: theme.palette.secondary.main,
       },
       '&:focus': {
         boxShadow: '0 0 0 0.2rem rgba(0,123,255,0.5)',

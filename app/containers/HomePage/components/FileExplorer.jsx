@@ -2014,7 +2014,6 @@ class FileExplorer extends Component {
           }
           onAcceleratorActivation={this._handleAcceleratorActivation}
         />
-        ;
       </Fragment>
     );
   }

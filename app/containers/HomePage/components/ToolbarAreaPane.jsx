@@ -28,7 +28,6 @@ import {
   makeFocussedFileExplorerDeviceType,
 } from '../selectors';
 import {
-  makeAppThemeMode,
   makeHideHiddenFiles,
   makeMtpMode,
   makeShowLocalPaneOnLeftSide,
@@ -37,8 +36,6 @@ import { DEVICES_DEFAULT_PATH } from '../../../constants';
 import { selectMtpMode, toggleSettings } from '../../Settings/actions';
 import { toggleWindowSizeOnDoubleClick } from '../../../helpers/titlebarDoubleClick';
 import ToolbarBody from './ToolbarBody';
-import { openExternalUrl } from '../../../utils/url';
-import { APP_GITHUB_URL } from '../../../constants/meta';
 import { pathUp } from '../../../utils/files';
 import { DEVICE_TYPE } from '../../../enums';
 import { log } from '../../../utils/log';
@@ -46,7 +43,6 @@ import fileExplorerController from '../../../data/file-explorer/controllers/File
 import { checkIf } from '../../../utils/checkIf';
 import { analyticsService } from '../../../services/analytics';
 import { EVENT_TYPE } from '../../../enums/events';
-import { IpcEvents } from '../../../services/ipc-events/IpcEventType';
 
 class ToolbarAreaPane extends PureComponent {
   constructor(props) {
@@ -213,10 +209,6 @@ class ToolbarAreaPane extends PureComponent {
     actionCreateToggleSettings(true);
   };
 
-  _handleOpenGitHubRepo = () => {
-    openExternalUrl(APP_GITHUB_URL);
-  };
-
   _handleToolbarAction = (itemType, isAccelerator = false) => {
     checkIf(isAccelerator, 'boolean');
 
@@ -273,22 +265,8 @@ class ToolbarAreaPane extends PureComponent {
 
         break;
 
-      case 'gitHub':
-        this._handleOpenGitHubRepo();
-
-        analyticsService.sendEvent(
-          EVENT_TYPE[`${deviceTypeUpperCase}_${actionOrigin}_GITHUB_TAP`],
-          {}
-        );
-        break;
-
       case 'mtpMode':
         this._handleToggleMtpModeSelectionDialog(true);
-
-        break;
-
-      case 'faqs':
-        this._handleFaqsBtn();
 
         break;
 
@@ -332,19 +310,12 @@ class ToolbarAreaPane extends PureComponent {
     );
   };
 
-  _handleFaqsBtn = () => {
-    ipcRenderer.send(IpcEvents.OPEN_FAQS_WINDOW);
-
-    analyticsService.sendEvent(EVENT_TYPE.LOCAL_TOOLBAR_FAQS, {});
-  };
-
   render() {
     const {
       classes: styles,
       deviceType,
       directoryLists,
       focussedFileExplorerDeviceType,
-      appThemeMode,
       showLocalPaneOnLeftSide,
       mtpMode,
       ...parentProps
@@ -370,7 +341,6 @@ class ToolbarAreaPane extends PureComponent {
           toggleMtpStorageSelectionDialog={toggleMtpStorageSelectionDialog}
           toggleMtpModeSelectionDialog={toggleMtpModeSelectionDialog}
           toggleDrawer={toggleDrawer}
-          appThemeMode={appThemeMode}
           showLocalPaneOnLeftSide={showLocalPaneOnLeftSide}
           mtpMode={mtpMode}
           onDeleteConfirmDialog={this._handleDeleteConfirmDialog}
@@ -561,7 +531,6 @@ const mapStateToProps = (state, __) => {
     directoryLists: makeDirectoryLists(state),
     mtpStoragesList: makeMtpStoragesList(state),
     focussedFileExplorerDeviceType: makeFocussedFileExplorerDeviceType(state),
-    appThemeMode: makeAppThemeMode(state),
     mtpMode: makeMtpMode(state),
     showLocalPaneOnLeftSide: makeShowLocalPaneOnLeftSide(state),
   };

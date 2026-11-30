@@ -6,6 +6,7 @@ export const styles = (theme) => ({
     float: `left`,
     width: 100,
     height: 137,
+    borderRadius: 12,
   },
   itemCheckBox: {
     display: `none`,
@@ -21,7 +22,8 @@ export const styles = (theme) => ({
     textAlign: 'center',
   },
   itemSelected: {
-    backgroundColor: 'rgba(41, 121, 255, 0.15) !important',
+    backgroundColor: `${theme.palette.action.selected} !important`,
+    boxShadow: `inset 0 0 0 1px ${theme.palette.secondary.main}`,
   },
   itemFileName: {
     wordBreak: `break-all`,
