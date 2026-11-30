@@ -2,7 +2,7 @@
 
 import './services/sentry/index';
 
-import { app, BrowserWindow, ipcMain, nativeTheme } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, session } from 'electron';
 import electronIs from 'electron-is';
 import usbDetect from 'usb-detection';
 import process from 'process';
@@ -103,17 +103,15 @@ function fixSettings() {
 }
 
 async function installExtensions() {
-  const {
-    default: installExtension,
-    REDUX_DEVTOOLS,
-    REACT_DEVELOPER_TOOLS,
-  } = await import('electron-devtools-installer');
+  const { installExtension, REDUX_DEVTOOLS, REACT_DEVELOPER_TOOLS } =
+    await import('electron-devtools-installer');
 
   const forceDownload = !!process.env.UPGRADE_EXTENSIONS;
   const extensions = [REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS];
 
   return installExtension(extensions, {
     forceDownload,
+    session: session.defaultSession.extensions,
   }).catch((err) =>
     log.error(
       `An extension error occurred: ${err}`,
