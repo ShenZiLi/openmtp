@@ -32,26 +32,24 @@ export default class GenerateErrorReportBody extends PureComponent {
               <UsbIcon />
             </ListItemIcon>
             <ListItemText
-              primary={`Unlock your ${
+              primary={`解锁${
                 DEVICES_LABEL[DEVICE_TYPE.mtp]
-              } and connect it to your ${
-                DEVICES_LABEL[DEVICE_TYPE.local]
-              } via USB`}
+              }，并通过 USB 将它连接到${DEVICES_LABEL[DEVICE_TYPE.local]}`}
             />
           </ListItem>
           <ListItem>
             <ListItemIcon>
               <FileCopyIcon />
             </ListItemIcon>
-            <ListItemText primary="Turn on the 'File Transfer' mode" />
+            <ListItemText primary="开启「文件传输」模式" />
           </ListItem>
           <ListItem>
             <ListItemIcon>
               <TouchAppIcon />
             </ListItemIcon>
             <ListItemText
-              primary="Click the 'EMAIL ERROR LOGS' button below"
-              secondary="This will launch your default email client"
+              primary="点击下方的「发送错误日志」"
+              secondary="系统会打开默认邮件客户端"
             />
           </ListItem>
           <ListItem>
@@ -59,15 +57,15 @@ export default class GenerateErrorReportBody extends PureComponent {
               <AttachFileIcon />
             </ListItemIcon>
             <ListItemText
-              primary="Attach the generated Error Log file along with the email"
-              secondary={`Check Desktop Folder for ${zippedLogFileBaseName}`}
+              primary="将生成的错误日志作为邮件附件"
+              secondary={`在桌面查找 ${zippedLogFileBaseName}`}
             />
           </ListItem>
           <ListItem>
             <ListItemIcon>
               <SendIcon />
             </ListItemIcon>
-            <ListItemText primary="Send the email" />
+            <ListItemText primary="发送邮件" />
           </ListItem>
         </List>
         <Button
@@ -76,7 +74,7 @@ export default class GenerateErrorReportBody extends PureComponent {
           className={styles.generateLogsBtn}
           onClick={onGenerateErrorLogs}
         >
-          EMAIL ERROR LOGS
+          发送错误日志
         </Button>
         <List component="div">
           <ListItem>

@@ -127,7 +127,7 @@ export default class SettingsDialog extends PureComponent {
         }
       >
         <Typography variant="h5" className={styles.title}>
-          Settings
+          设置
         </Typography>
         <DialogContent>
           <Tabs
@@ -140,16 +140,16 @@ export default class SettingsDialog extends PureComponent {
             scrollButtons="auto"
           >
             {this.shoudThisTabHeadRender(0) && (
-              <Tab label="General" className={styles.tab} />
+              <Tab label="通用" className={styles.tab} />
             )}
             {this.shoudThisTabHeadRender(1) && (
-              <Tab label="File Manager" className={styles.tab} />
+              <Tab label="文件管理" className={styles.tab} />
             )}
             {this.shoudThisTabHeadRender(2) && (
-              <Tab label="Updates" className={styles.tab} />
+              <Tab label="更新" className={styles.tab} />
             )}
             {this.shoudThisTabHeadRender(3) && (
-              <Tab label="Privacy" className={styles.tab} />
+              <Tab label="隐私" className={styles.tab} />
             )}
           </Tabs>
 
@@ -160,7 +160,7 @@ export default class SettingsDialog extends PureComponent {
                 <div className={styles.tabContainer}>
                   <FormGroup>
                     <Typography variant="subtitle2" className={styles.subtitle}>
-                      Theme
+                      外观
                     </Typography>
                     <RadioGroup
                       aria-label="app-theme-mode"
@@ -171,17 +171,17 @@ export default class SettingsDialog extends PureComponent {
                       <FormControlLabel
                         value={APP_THEME_MODE_TYPE.light}
                         control={<Radio />}
-                        label="Light"
+                        label="浅色"
                       />
                       <FormControlLabel
                         value={APP_THEME_MODE_TYPE.dark}
                         control={<Radio />}
-                        label="Dark"
+                        label="深色"
                       />
                       <FormControlLabel
                         value={APP_THEME_MODE_TYPE.auto}
                         control={<Radio />}
-                        label="Auto"
+                        label="跟随系统"
                       />
                     </RadioGroup>
 
@@ -191,7 +191,7 @@ export default class SettingsDialog extends PureComponent {
                           variant="subtitle2"
                           className={`${styles.subtitle}  ${styles.fmSettingsStylesFix}`}
                         >
-                          MTP Mode
+                          MTP 模式
                         </Typography>
                         <RadioGroup
                           aria-label="app-theme-mode"
@@ -219,7 +219,7 @@ export default class SettingsDialog extends PureComponent {
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Enable auto device detection (USB Hotplug)
+                      启用自动检测设备（USB 热插拔）
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -231,7 +231,7 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={enableUsbHotplug ? `Enabled` : `Disabled`}
+                      label={enableUsbHotplug ? `已启用` : `已停用`}
                     />
                   </FormGroup>
                 </div>
@@ -244,7 +244,7 @@ export default class SettingsDialog extends PureComponent {
                 <div className={styles.tabContainer}>
                   <FormGroup>
                     <Typography variant="subtitle2" className={styles.subtitle}>
-                      Show hidden files
+                      显示隐藏文件
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -283,7 +283,7 @@ export default class SettingsDialog extends PureComponent {
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      View as grid
+                      使用网格视图
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -326,7 +326,7 @@ export default class SettingsDialog extends PureComponent {
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Display overall progress on the file transfer screen
+                      显示传输总进度
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -348,7 +348,7 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={`To ${DEVICES_LABEL[DEVICE_TYPE.local]}`}
+                      label={`传到${DEVICES_LABEL[DEVICE_TYPE.local]}`}
                     />
                     <FormControlLabel
                       className={styles.switch}
@@ -370,7 +370,7 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={`To ${DEVICES_LABEL[DEVICE_TYPE.mtp]}`}
+                      label={`传到${DEVICES_LABEL[DEVICE_TYPE.mtp]}`}
                     />
 
                     {freshInstall ? (
@@ -383,28 +383,24 @@ export default class SettingsDialog extends PureComponent {
                           className={`${styles.onboardingPaperBody}`}
                         >
                           <span className={`${styles.onboardingPaperBodyItem}`}>
-                            &#9679;&nbsp;Use the toggles to enable or disable an
-                            item.
+                            ● 使用开关启用或关闭选项。
                           </span>
                           <span className={`${styles.onboardingPaperBodyItem}`}>
-                            &#9679;&nbsp;Scroll down for more Settings.
+                            ● 向下滚动查看更多设置。
                           </span>
                         </Typography>
                       </Paper>
                     ) : null}
 
                     <Typography variant="caption">
-                      Note: To fetch the total transfer information, the files
-                      need to be processed first. It may take a few seconds to a
-                      few minutes depending on the total number of files to be
-                      copied.
+                      要显示传输总进度，应用需要先扫描待复制的文件。根据文件数量，这可能需要几秒到几分钟。
                     </Typography>
 
                     <Typography
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Show directories first
+                      文件夹排在前面
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -419,14 +415,14 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={showDirectoriesFirst ? `Enabled` : `Disabled`}
+                      label={showDirectoriesFirst ? `已启用` : `已停用`}
                     />
 
                     <Typography
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Show status bar
+                      显示状态栏
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -438,14 +434,14 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={enableStatusBar ? `Enabled` : `Disabled`}
+                      label={enableStatusBar ? `已启用` : `已停用`}
                     />
 
                     <Typography
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Show Local Disk pane
+                      显示本地磁盘面板
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -457,18 +453,17 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={showLocalPane ? `Enabled` : `Disabled`}
+                      label={showLocalPane ? `已启用` : `已停用`}
                     />
                     <Typography variant="caption">
-                      Note: You can drag files from the Finder into the Mobile
-                      pane but not the other way around.
+                      你可以将文件从访达拖入手机面板。要把文件拖到电脑，可使用应用内的本地磁盘面板。
                     </Typography>
 
                     <Typography
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
                     >
-                      Show Local Disk pane on the left side
+                      在左侧显示本地磁盘面板
                     </Typography>
                     <FormControlLabel
                       className={styles.switch}
@@ -483,7 +478,7 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={showLocalPaneOnLeftSide ? `Enabled` : `Disabled`}
+                      label={showLocalPaneOnLeftSide ? `已启用` : `已停用`}
                     />
                   </FormGroup>
                 </div>
@@ -497,7 +492,7 @@ export default class SettingsDialog extends PureComponent {
                 <div className={styles.tabContainer}>
                   <FormGroup>
                     <Typography variant="subtitle2" className={styles.subtitle}>
-                      Automatically check for updates
+                      自动检查更新
                     </Typography>
 
                     <FormControlLabel
@@ -510,14 +505,13 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={enableAutoUpdateCheck ? `Enabled` : `Disabled`}
+                      label={enableAutoUpdateCheck ? `已启用` : `已停用`}
                     />
                   </FormGroup>
 
                   <FormGroup>
                     <Typography variant="subtitle2" className={styles.subtitle}>
-                      Automatically download the new updates when available
-                      (recommended)
+                      自动下载可用更新（推荐）
                     </Typography>
 
                     <FormControlLabel
@@ -534,9 +528,7 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={
-                        enableBackgroundAutoUpdate ? `Enabled` : `Disabled`
-                      }
+                      label={enableBackgroundAutoUpdate ? `已启用` : `已停用`}
                     />
                   </FormGroup>
 
@@ -545,7 +537,7 @@ export default class SettingsDialog extends PureComponent {
                       variant="subtitle2"
                       className={`${styles.subtitle} ${styles.subtitleMarginFix}`}
                     >
-                      Enable beta update channel
+                      启用测试版更新渠道
                     </Typography>
 
                     <FormControlLabel
@@ -562,12 +554,11 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={enablePrereleaseUpdates ? `Enabled` : `Disabled`}
+                      label={enablePrereleaseUpdates ? `已启用` : `已停用`}
                     />
                   </FormGroup>
                   <Typography variant="caption">
-                    Early access preview of the upcoming features but might
-                    result in crashes.
+                    可提前体验新功能，但可能遇到崩溃。
                   </Typography>
                 </div>
               </SettingsDialogTabContainer>
@@ -580,7 +571,7 @@ export default class SettingsDialog extends PureComponent {
                 <div className={styles.tabContainer}>
                   <FormGroup>
                     <Typography variant="subtitle2" className={styles.subtitle}>
-                      Enable anonymous usage statistics gathering
+                      启用匿名使用统计
                     </Typography>
 
                     <FormControlLabel
@@ -593,12 +584,10 @@ export default class SettingsDialog extends PureComponent {
                           }
                         />
                       }
-                      label={enableAnalytics ? `Enabled` : `Disabled`}
+                      label={enableAnalytics ? `已启用` : `已停用`}
                     />
                     <Typography variant="caption">
-                      We do not gather any kind of personal information and
-                      neither do we sell your data. We use this information only
-                      to improve the User Experience and squash some bugs.&nbsp;
+                      我们不收集个人信息，也不出售你的数据。匿名统计仅用于改进体验和修复问题。
                       <a
                         className={styles.a}
                         onClick={() => {
@@ -607,7 +596,7 @@ export default class SettingsDialog extends PureComponent {
                           );
                         }}
                       >
-                        Learn more...
+                        了解更多…
                       </a>
                     </Typography>
                   </FormGroup>
@@ -628,7 +617,7 @@ export default class SettingsDialog extends PureComponent {
             color="primary"
             className={classNames(styles.btnPositive)}
           >
-            Close
+            关闭
           </Button>
         </DialogActions>
       </Dialog>

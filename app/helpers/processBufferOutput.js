@@ -61,47 +61,26 @@ export const processMtpBuffer = async ({ error, stderr, mtpMode }) => {
 };
 
 export const mtpErrors = {
-  [MTP_ERROR.ErrorMtpDetectFailed]: `No ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } or MTP device found.`,
+  [MTP_ERROR.ErrorMtpDetectFailed]: '未找到手机或 MTP 设备。',
   [MTP_ERROR.ErrorDeviceChanged]: null,
-  [MTP_ERROR.ErrorMtpLockExists]: `Easy tiger! MTP is not so quick as you are`,
-  [MTP_ERROR.ErrorDeviceSetup]: `An error occured while setting up the ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  }`,
-  [MTP_ERROR.ErrorDeviceLocked]: `Unlock your ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } and refresh again`,
-  [MTP_ERROR.ErrorMultipleDevice]: 'Multiple MTP devices found',
-  [MTP_ERROR.ErrorAllowStorageAccess]: `Accept MTP access to your ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  }'s storage and refresh again`,
-  [MTP_ERROR.ErrorDeviceInfo]:
-    'An error occured while fetching the device information',
-  [MTP_ERROR.ErrorStorageInfo]:
-    'An error occured while fetching the storage information',
-  [MTP_ERROR.ErrorNoStorage]: `Your ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } storage is inaccessible.`,
-  [MTP_ERROR.ErrorStorageFull]: `${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } storage is full`,
-  [MTP_ERROR.ErrorListDirectory]: `An error occured while listing the ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } directory! Try again.`,
-  [MTP_ERROR.ErrorFileNotFound]: 'File not found',
-  [MTP_ERROR.ErrorFilePermission]: `Operation not permitted`,
-  [MTP_ERROR.ErrorLocalFileRead]: `The file is inaccessible`,
-  [MTP_ERROR.ErrorInvalidPath]: 'Invalid path',
-  [MTP_ERROR.ErrorFileTransfer]:
-    'An error occured while transferring the file! Try again.',
-  [MTP_ERROR.ErrorFileObjectRead]:
-    'An error occured while reading the MTP file object! Try again.',
-  [MTP_ERROR.ErrorSendObject]:
-    'An error occured while sending the object! Try again.',
-  [MTP_ERROR.ErrorGeneral]: `Oops.. Your ${
-    DEVICES_LABEL[DEVICE_TYPE.mtp]
-  } has gone crazy! Try again.`,
+  [MTP_ERROR.ErrorMtpLockExists]: 'MTP 正忙，请稍后重试。',
+  [MTP_ERROR.ErrorDeviceSetup]: '设置手机连接时出错。',
+  [MTP_ERROR.ErrorDeviceLocked]: '请解锁手机并再次刷新。',
+  [MTP_ERROR.ErrorMultipleDevice]: '检测到多个 MTP 设备。',
+  [MTP_ERROR.ErrorAllowStorageAccess]: '请允许访问手机存储，然后刷新。',
+  [MTP_ERROR.ErrorDeviceInfo]: '无法获取设备信息。',
+  [MTP_ERROR.ErrorStorageInfo]: '无法获取存储信息。',
+  [MTP_ERROR.ErrorNoStorage]: '无法访问手机存储。',
+  [MTP_ERROR.ErrorStorageFull]: '手机存储空间已满。',
+  [MTP_ERROR.ErrorListDirectory]: '无法读取手机目录，请重试。',
+  [MTP_ERROR.ErrorFileNotFound]: '找不到文件。',
+  [MTP_ERROR.ErrorFilePermission]: '没有权限执行此操作。',
+  [MTP_ERROR.ErrorLocalFileRead]: '无法访问文件。',
+  [MTP_ERROR.ErrorInvalidPath]: '路径无效。',
+  [MTP_ERROR.ErrorFileTransfer]: '文件传输失败，请重试。',
+  [MTP_ERROR.ErrorFileObjectRead]: '无法读取 MTP 文件，请重试。',
+  [MTP_ERROR.ErrorSendObject]: '无法发送文件，请重试。',
+  [MTP_ERROR.ErrorGeneral]: '设备出现错误，请重试。',
 };
 
 /**
@@ -586,12 +565,12 @@ export const _processLegacyMtpBuffer = async ({ error, stderr }) => {
 
 // Error output shown to the user as a snackbar.
 export const localErrorDictionary = {
-  noPerm: `Operation not permitted`,
-  commandFailed: `Could not complete! Try again.`,
-  common: `Oops.. Your device has gone crazy! Try again.`,
-  unResponsive: `Device is not responding! Reload`,
-  invalidPath: `Invalid path`,
-  fileNotFound: `File not found! Try again.`,
+  noPerm: '没有权限执行此操作。',
+  commandFailed: '无法完成操作，请重试。',
+  common: '设备出现错误，请重试。',
+  unResponsive: '设备无响应，请刷新。',
+  invalidPath: '路径无效。',
+  fileNotFound: '找不到文件，请重试。',
 };
 
 export const processLocalBuffer = ({ error, stderr }) => {

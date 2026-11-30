@@ -10,8 +10,8 @@ class ProgressbarPage extends Component {
     super(props);
 
     this.initialState = {
-      progressTitle: `Progress...`,
-      progressBodyText: `Progress...`,
+      progressTitle: `正在更新…`,
+      progressBodyText: `正在更新…`,
       value: 0,
       variant: `indeterminate`,
     };

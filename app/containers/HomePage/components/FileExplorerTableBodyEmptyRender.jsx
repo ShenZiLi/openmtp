@@ -115,11 +115,11 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                     <WarningIcon color="error" />
                   </ListItemIcon>
                   <ListItemText
-                    primary="Android device is either busy or not connected"
+                    primary="Android 设备正忙或未连接"
                     secondary={
                       !expansionPanel.noMtpInstructions
-                        ? 'Click here for the instructions'
-                        : 'Click here to hide the instructions'
+                        ? '点击查看连接步骤'
+                        : '点击收起连接步骤'
                     }
                   />
                   {expansionPanel.noMtpInstructions ? (
@@ -140,14 +140,10 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                           <CloseIcon />
                         </ListItemIcon>
                         <ListItemText
-                          primary="Quit Google Drive, Android File Transfer, Dropbox, OneDrive, Preview (for macOS Ventura or newer) or any other app that might be reading USB"
+                          primary="退出 Google Drive、Android File Transfer、Dropbox、OneDrive、预览（macOS Ventura 或更新版本）及其他可能正在访问 USB 的应用"
                           secondary={
                             <span>
-                              {`Uninstall 'Android File Transfer' by Google if it
-                              keeps popping up every time you connect your
-                              Android device. The most recent versions of Google
-                              Drive and Dropbox are known to interfere with ${APP_NAME}. Completely quitting these apps may fix
-                              this issue. `}
+                              {`如果每次连接 Android 设备时 Google 的 Android File Transfer 都会弹出，请卸载它。新版 Google Drive 和 Dropbox 也可能干扰 ${APP_NAME}，彻底退出这些应用后再试。`}
                               <a
                                 onClick={(events) => {
                                   openExternalUrl(
@@ -156,7 +152,7 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                                   );
                                 }}
                               >
-                                Read more...
+                                了解更多…
                               </a>
                             </span>
                           }
@@ -168,8 +164,8 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                           <ToggleOffIcon />
                         </ListItemIcon>
                         <ListItemText
-                          primary={`If you face frequent device disconnections, turn off 'USB Hotplug'`}
-                          secondary={`Settings > General Tab`}
+                          primary={`如果设备频繁断开，请关闭「USB 热插拔」`}
+                          secondary={`设置 → 通用`}
                         />
                       </ListItem>
 
@@ -177,49 +173,46 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                         <ListItemIcon>
                           <LockOpenIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Unlock your Android device" />
+                        <ListItemText primary="解锁 Android 设备" />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <UsbIcon />
                         </ListItemIcon>
-                        <ListItemText primary="With a USB cable, connect your device to your computer" />
+                        <ListItemText primary="用 USB 数据线将设备连接到电脑" />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <TouchAppIcon />
                         </ListItemIcon>
-                        <ListItemText
-                          primary="On your device, tap the 'Charging this device via
-                  USB' notification"
-                        />
+                        <ListItemText primary="在设备上点按「正在通过 USB 为此设备充电」通知" />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <RadioButtonCheckedIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Under 'Use USB for' select File Transfer" />
+                        <ListItemText primary="在「USB 用途」中选择「文件传输」" />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <CachedIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Tap on the 'Refresh' button above" />
+                        <ListItemText primary="点击上方的「刷新」按钮" />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <PermDeviceInformationIcon />
                         </ListItemIcon>
                         <ListItemText
-                          primary="If you are trying to connect a SAMSUNG device then accept the 'Allow access to device data' confirmation pop-up in your phone"
-                          secondary="Tap on the 'Refresh' button again. Reconnect your phone and repeat the above steps if it doesn't help"
+                          primary="连接三星设备时，请在手机弹窗中选择「允许访问设备数据」"
+                          secondary="再次点击「刷新」。如果仍无法连接，请重新连接手机并重复上述步骤。"
                         />
                       </ListItem>
                       <ListItem>
                         <ListItemIcon>
                           <SettingsInputHdmiIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Reconnect the cable and repeat the above steps if you keep seeing this message" />
+                        <ListItemText primary="若仍然看到此提示，请重新插拔数据线并重复上述步骤" />
                       </ListItem>
                     </div>
                   </List>
@@ -239,11 +232,11 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                     <KeyboardIcon />
                   </ListItemIcon>
                   <ListItemText
-                    primary="Keyboard Shortcuts"
+                    primary="键盘快捷键"
                     secondary={
                       expansionPanel.keyboardNavigation
-                        ? 'Click here to hide the shortcuts'
-                        : 'Click here to view the shortcuts'
+                        ? '点击收起快捷键'
+                        : '点击查看快捷键'
                     }
                   />
                   {expansionPanel.keyboardNavigation ? (
@@ -280,11 +273,11 @@ class FileExplorerTableBodyEmptyRender extends PureComponent {
                     <StarRateIcon />
                   </ListItemIcon>
                   <ListItemText
-                    primary="Features"
+                    primary="功能"
                     secondary={
                       expansionPanel.features
-                        ? 'Click here to hide the available features'
-                        : 'Click here to view the available features'
+                        ? '点击收起功能说明'
+                        : '点击查看功能说明'
                     }
                   />
                   {expansionPanel.features ? (

@@ -7,7 +7,6 @@ import ListItemIcon from '@material-ui/core/ListItemIcon';
 import ListItemText from '@material-ui/core/ListItemText';
 import SystemUpdate from '@material-ui/icons/SystemUpdate';
 import CheckCircleIcon from '@material-ui/icons/CheckCircle';
-import NewReleasesIcon from '@material-ui/icons/NewReleases';
 import { styles } from '../styles/WhatsNew';
 import { APP_NAME, APP_VERSION } from '../../../constants/meta';
 import { isKalamModeSupported } from '../../../helpers/binaries';
@@ -26,7 +25,7 @@ class WhatsNew extends PureComponent {
             className={styles.title}
             color="secondary"
           >
-            What&apos;s new in {APP_NAME}-{APP_VERSION}?
+            新版功能： {APP_NAME}-{APP_VERSION}?
           </Typography>
         )}
 
@@ -36,18 +35,8 @@ class WhatsNew extends PureComponent {
               <CheckCircleIcon htmlColor="#4caf50" />
             </ListItemIcon>
             <ListItemText
-              primary="Added support for macOS 27 Golden Gate"
-              secondary="Fixes a crash on launch on macOS 27 Golden Gate"
-            />
-          </ListItem>
-
-          <ListItem>
-            <ListItemIcon>
-              <NewReleasesIcon htmlColor="#ff9800" />
-            </ListItemIcon>
-            <ListItemText
-              primary={`The next generation of ${APP_NAME} is on its way`}
-              secondary="A major upgrade with new features, and big improvements to overall stability and performance is in the works and coming soon. Stay tuned, thanks for all the support!"
+              primary="支持 macOS 27 Golden Gate"
+              secondary="修复在 macOS 27 Golden Gate 上启动时崩溃的问题"
             />
           </ListItem>
 
@@ -57,8 +46,8 @@ class WhatsNew extends PureComponent {
                 <SystemUpdate htmlColor="#fa4d0a" />
               </ListItemIcon>
               <ListItemText
-                primary={`We have now officially retired the support for '${MTP_MODE.kalam}' Kernel on macOS 10.13 (OS X El High Sierra) and lower`}
-                secondary={`However the '${MTP_MODE.legacy}' MTP mode will continue working on these outdated machines`}
+                primary={`macOS 10.13（High Sierra）及更早版本不支持 ${MTP_MODE.kalam} 内核。`}
+                secondary={`这些系统可在旧版 OpenMTP 中使用 ${MTP_MODE.legacy} 模式。`}
               />
             </ListItem>
           )}

@@ -160,17 +160,17 @@ export default class ToolbarAreaPane extends PureComponent {
     const mtpModeList = [
       {
         value: MTP_MODE.kalam,
-        name: `${capitalize(MTP_MODE.kalam)} Mode`,
+        name: `${capitalize(MTP_MODE.kalam)} 模式`,
         icon: faBolt,
         selected: mtpMode === MTP_MODE.kalam,
-        hint: 'The all new and powerful MTP kernel — named after Dr. A. P. J. Abdul Kalam - Statesman, Scientist and Poet',
+        hint: '以 A. P. J. Abdul Kalam 博士命名的 MTP 内核',
       },
       {
         value: MTP_MODE.legacy,
-        name: `${capitalize(MTP_MODE.legacy)} Mode`,
+        name: `${capitalize(MTP_MODE.legacy)} 模式`,
         icon: faTerminal,
         selected: mtpMode === MTP_MODE.legacy,
-        hint: `Previous generation MTP Kernel. Use this if Kalam mode doesn't detect your phone`,
+        hint: `旧版 MTP 内核。Kalam 模式无法识别手机时可尝试使用。`,
       },
     ];
 
@@ -182,12 +182,12 @@ export default class ToolbarAreaPane extends PureComponent {
         <ConfirmDialog
           fullWidthDialog
           maxWidthDialog="xs"
-          bodyText={`Are you sure you want to permanently delete the items from your ${DEVICES_LABEL[deviceType]}?`}
+          bodyText={`确定要从${DEVICES_LABEL[deviceType]}永久删除这些项目吗？`}
           trigger={toggleDeleteConfirmDialog}
           onClickHandler={onDeleteConfirmDialog}
         />
         <SelectionDialog
-          titleText="Select Storage Option"
+          titleText="选择存储位置"
           list={_mtpStoragesList}
           id="selectionDialog"
           showAvatar
@@ -199,7 +199,7 @@ export default class ToolbarAreaPane extends PureComponent {
 
         {showMtpModeSelection && (
           <SelectionDialog
-            titleText="Select MTP Mode"
+            titleText="选择 MTP 模式"
             list={mtpModeList}
             id="selectionDialog"
             showAvatar

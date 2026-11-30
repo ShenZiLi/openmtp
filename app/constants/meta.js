@@ -28,7 +28,7 @@ export const AUTHOR_NAME = author?.name ?? null;
 
 export const APP_DESC = `${description}`;
 
-export const APP_TITLE = `${APP_DESC}`;
+export const APP_TITLE = `${APP_NAME} | macOS 安卓文件传输`;
 
 export const APP_IDENTIFIER = `${name}`;
 
