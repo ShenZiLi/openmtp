@@ -1,5 +1,6 @@
-export const styles = (_) => ({
+export const styles = () => ({
   tableFooter: {
-    display: 'unset !important',
+    display: 'block !important',
+    flex: '0 0 auto',
   },
 });

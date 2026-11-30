@@ -2,23 +2,10 @@
 
 import React, { Component, Fragment } from 'react';
 import * as path from 'path';
-import classnames from 'classnames';
-import Typography from '@material-ui/core/Typography';
-import {
-  faGithub,
-  faTwitter,
-  faFacebook,
-  faReddit,
-} from '@fortawesome/free-brands-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { withStyles } from '@material-ui/core/styles';
 import { ipcRenderer, shell } from 'electron';
 import lodashSortBy from 'lodash/sortBy';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import { styles } from '../styles/FileExplorer';
 import {
   TextFieldEdit as TextFieldEditDialog,
   ProgressBar as ProgressBarDialog,
@@ -65,15 +52,12 @@ import {
   makeShowDirectoriesFirst,
 } from '../../Settings/selectors';
 import {
-  BUY_ME_A_COFFEE_URL,
   DEVICES_LABEL,
-  SUPPORT_PAYPAL_URL,
   USB_HOTPLUG_MAX_ATTEMPTS,
   USB_HOTPLUG_MAX_ATTEMPTS_TIMEOUT,
 } from '../../../constants';
 import {
   arrayAverage,
-  getPluralText,
   isArray,
   isEmpty,
   isFloat,
@@ -88,13 +72,6 @@ import { getMainWindowRendererProcess } from '../../../helpers/windowHelper';
 import { throwAlert } from '../../Alerts/actions';
 import { imgsrc } from '../../../utils/imgsrc';
 import FileExplorerBodyRender from './FileExplorerBodyRender';
-import { openExternalUrl } from '../../../utils/url';
-import { APP_GITHUB_URL, APP_NAME } from '../../../constants/meta';
-import {
-  fbShareUrl,
-  redditShareUrl,
-  twitterShareUrl,
-} from '../../../templates/socialMediaShareBtns';
 import { baseName, pathInfo, pathUp, sanitizePath } from '../../../utils/files';
 import {
   DEVICE_TYPE,
@@ -108,10 +85,6 @@ import fileExplorerController from '../../../data/file-explorer/controllers/File
 import { checkIf } from '../../../utils/checkIf';
 import { analyticsService } from '../../../services/analytics';
 import { EVENT_TYPE } from '../../../enums/events';
-import {
-  buyMeACoffeeText,
-  supportUsingPayPal,
-} from '../../../templates/fileExplorer';
 import { fileExistsSync } from '../../../helpers/fileOps';
 import { getRemoteWindow } from '../../../helpers/remoteWindowHelpers';
 import { IpcEvents } from '../../../services/ipc-events/IpcEventType';
@@ -121,58 +94,6 @@ const { Menu, getCurrentWindow } = remote;
 
 let allowFileDropFlag = false;
 let multipleSelectDirection = null;
-
-const supportBtnsList = [
-  {
-    enabled: true,
-    label: buyMeACoffeeText,
-    url: BUY_ME_A_COFFEE_URL,
-    image: 'FileExplorer/buymeacoffee-button.png',
-    icon: null,
-    invert: false,
-    name: 'buymeacoffee',
-  },
-  {
-    enabled: true,
-    label: supportUsingPayPal,
-    image: 'FileExplorer/paypal-logo.png',
-    icon: null,
-    url: SUPPORT_PAYPAL_URL,
-    invert: false,
-    name: 'paypal',
-  },
-];
-
-const socialMediaShareBtnsList = [
-  {
-    enabled: true,
-    label: 'Find us on GitHub',
-    icon: faGithub,
-    url: APP_GITHUB_URL,
-    invert: false,
-  },
-  {
-    enabled: true,
-    label: 'Share it on Twitter',
-    icon: faTwitter,
-    url: twitterShareUrl,
-    invert: false,
-  },
-  {
-    enabled: true,
-    label: 'Share it on Facebook',
-    icon: faFacebook,
-    url: fbShareUrl,
-    invert: false,
-  },
-  {
-    enabled: true,
-    label: 'Share it on Reddit',
-    icon: faReddit,
-    url: redditShareUrl,
-    invert: false,
-  },
-];
 
 class FileExplorer extends Component {
   constructor(props) {
@@ -1292,7 +1213,7 @@ class FileExplorer extends Component {
       this._handleErrorsEditDialog(
         {
           toggle: true,
-          message: `Error: Illegal characters.`,
+          message: `名称中包含不允许的字符。`,
         },
         targetAction
       );
@@ -1338,7 +1259,7 @@ class FileExplorer extends Component {
         this._handleErrorsEditDialog(
           {
             toggle: true,
-            message: `Error: The name "${sanitizedNewFilename}" is already taken.`,
+            message: `名称「${sanitizedNewFilename}」已被使用。`,
           },
           targetAction
         );
@@ -1626,7 +1547,7 @@ class FileExplorer extends Component {
       this._handleErrorsEditDialog(
         {
           toggle: true,
-          message: `Error: Folder name cannot be empty.`,
+          message: `文件夹名称不能为空。`,
         },
         targetAction
       );
@@ -1645,7 +1566,7 @@ class FileExplorer extends Component {
       this._handleErrorsEditDialog(
         {
           toggle: true,
-          message: `Error: Illegal characters.`,
+          message: `名称中包含不允许的字符。`,
         },
         targetAction
       );
@@ -1672,7 +1593,7 @@ class FileExplorer extends Component {
       this._handleErrorsEditDialog(
         {
           toggle: true,
-          message: `Error: The name "${newFolderName}" is already taken.`,
+          message: `名称「${newFolderName}」已被使用。`,
         },
         targetAction
       );
@@ -1987,7 +1908,6 @@ class FileExplorer extends Component {
 
   render() {
     const {
-      classes: styles,
       deviceType,
       hideColList,
       currentBrowsePath,
@@ -2005,23 +1925,19 @@ class FileExplorer extends Component {
     const togglePasteDialog =
       deviceType === DEVICE_TYPE.mtp && fileTransferProgess.toggle;
     const renameSecondaryText =
-      deviceType === DEVICE_TYPE.mtp
-        ? `Not all ${DEVICES_LABEL[
-            DEVICE_TYPE.mtp
-          ].toLowerCase()}s will support the rename feature.`
-        : ``;
+      deviceType === DEVICE_TYPE.mtp ? `部分手机不支持重命名功能。` : ``;
 
     return (
       <Fragment>
         <TextFieldEditDialog
-          titleText={`Rename a ${
-            rename.data.isFolder ? `folder` : `file`
-          } on your ${DEVICES_LABEL[deviceType]}?`}
-          bodyText={`Path: ${rename.data.path || ''}`}
+          titleText={`重命名${DEVICES_LABEL[deviceType]}上的${
+            rename.data.isFolder ? `文件夹` : `文件`
+          }`}
+          bodyText={`路径：${rename.data.path || ''}`}
           secondaryText={`${renameSecondaryText}`}
           trigger={rename.toggle}
           defaultValue={rename.data.name || ''}
-          label={rename.data.isFolder ? `New folder name` : `New file name`}
+          label={rename.data.isFolder ? `新文件夹名称` : `新文件名`}
           id="renameDialog"
           required
           multiline={false}
@@ -2030,16 +1946,16 @@ class FileExplorer extends Component {
           fullWidthTextField
           autoFocus
           onClickHandler={this._handleRenameEditDialog}
-          btnPositiveText="Rename"
-          btnNegativeText="Cancel"
+          btnPositiveText="重命名"
+          btnNegativeText="取消"
           errors={rename.errors}
         />
         <TextFieldEditDialog
-          titleText={`Create a new folder on your ${DEVICES_LABEL[deviceType]}`}
-          bodyText={`Path: ${newFolder.data.path || ''}`}
+          titleText={`在${DEVICES_LABEL[deviceType]}上新建文件夹`}
+          bodyText={`路径：${newFolder.data.path || ''}`}
           trigger={newFolder.toggle}
           defaultValue=""
-          label="New folder name"
+          label="新文件夹名称"
           id="newFolderDialog"
           required
           multiline={false}
@@ -2048,111 +1964,23 @@ class FileExplorer extends Component {
           fullWidthTextField
           autoFocus
           onClickHandler={this._handleNewFolderEditDialog}
-          btnPositiveText="Create"
-          btnNegativeText="Cancel"
+          btnPositiveText="创建"
+          btnNegativeText="取消"
           errors={newFolder.errors}
         />
         <ProgressBarDialog
           values={fileTransferProgess.values}
-          titleText={fileTransferProgess.titleText ?? 'Transferring files...'}
+          titleText={fileTransferProgess.titleText ?? '正在传输文件…'}
           trigger={togglePasteDialog}
           bottomText={fileTransferProgess.bottomText}
           fullWidthDialog
           maxWidthDialog="sm"
-          helpText="If the progress bar freezes while transferring the files, restart the app and reconnect the device. This is a known Android MTP bug."
-        >
-          <div className={styles.socialMediaShareContainer}>
-            <Typography className={styles.supportBtnsTitle}>
-              {`I've invested a significant amount of my time and energy into developing and maintaining this OpenSource application.`}
-              <span className={styles.supportBtnsTitleNewLine}>
-                {`I hate to run ads.`}&nbsp;Help me keep {APP_NAME}
-                &nbsp;
-                <span className={styles.supportBtnsBoldText}>Free</span>
-                &nbsp;and&nbsp;
-                <span className={styles.supportBtnsBoldText}>Open</span>!
-              </span>
-            </Typography>
-            <div className={styles.supportBtnsContainer}>
-              {supportBtnsList.map((a, index) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Tooltip key={index} title={a.label}>
-                  <div>
-                    <div
-                      aria-label={a.label}
-                      onClick={() => {
-                        analyticsService.sendEvent(
-                          EVENT_TYPE.SUPPORT_CTAS_DURING_TRANSFERRING,
-                          {
-                            name: a.name,
-                          }
-                        );
-                        openExternalUrl(a.url);
-                      }}
-                      className={classnames(styles.supportBtnWrapper, {
-                        [styles.supportBtnWrapperForImage]: !!a.image,
-                      })}
-                    >
-                      {a.image && (
-                        <img
-                          alt={a.label}
-                          src={imgsrc(a.image, false)}
-                          className={classnames(styles.supportBtnImages, {
-                            [`${a.name}`]: true,
-                          })}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </Tooltip>
-              ))}
-            </div>
-
-            <Typography className={styles.socialMediaShareTitle}>
-              Liked using the App?
-            </Typography>
-            <div className={styles.socialMediaShareBtnsContainer}>
-              {socialMediaShareBtnsList.map((a, index) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Tooltip key={index} title={a.label}>
-                  <div>
-                    <IconButton
-                      aria-label={a.label}
-                      disabled={!a.enabled}
-                      onClick={() => openExternalUrl(a.url)}
-                      className={classnames(styles.socialMediaBtnWrapper, {
-                        [styles.socialMediaBtnWrapperForImage]: !!a.image,
-                      })}
-                    >
-                      {a.image && (
-                        <img
-                          alt={a.label}
-                          src={imgsrc(a.image, false)}
-                          className={styles.socialMediaShareBtnImages}
-                        />
-                      )}
-
-                      {a.icon && (
-                        <FontAwesomeIcon
-                          icon={a.icon}
-                          className={styles.socialMediaShareBtn}
-                          title={a.label}
-                        />
-                      )}
-                    </IconButton>
-                  </div>
-                </Tooltip>
-              ))}
-            </div>
-
-            <Typography className={styles.nextReleaseTitle}>
-              {`The all-new, next-generation ${APP_NAME} is coming soon, with new features and big improvements to overall stability and performance. Thanks for all your support - stay tuned!`}
-            </Typography>
-          </div>
-        </ProgressBarDialog>
+          helpText="如果文件传输进度卡住，请重启应用并重新连接设备。这是 Android MTP 的已知问题。"
+        />
         <ConfirmDialog
           fullWidthDialog
           maxWidthDialog="xs"
-          bodyText="Replace and merge the existing items?"
+          bodyText="要替换并合并已有项目吗？"
           trigger={togglePasteConfirmDialog}
           onClickHandler={this._handlePasteConfirm}
         />
@@ -2186,7 +2014,6 @@ class FileExplorer extends Component {
           }
           onAcceleratorActivation={this._handleAcceleratorActivation}
         />
-        ;
       </Fragment>
     );
   }
@@ -2493,15 +2320,15 @@ const mapDispatchToProps = (dispatch, _) =>
 
             // on pre process callback for file transfer
             const onPreprocess = ({ fullPath }) => {
-              const bodyText1 = `Processing "${
+              const bodyText1 = `正在处理「${
                 springTruncate(fullPath, 45).truncatedText
-              }"`;
+              }」`;
 
               getCurrentWindow().setProgressBar(0);
               dispatch(
                 setFileTransferProgress({
-                  titleText: `Copying files to ${DEVICES_LABEL[deviceType]}...`,
-                  bottomText: `If file processing is taking too much time, you may disable it from 'Settings' > 'FILE MANAGER' > 'Display overall progress on the file transfer screen'`,
+                  titleText: `正在将文件复制到${DEVICES_LABEL[deviceType]}…`,
+                  bottomText: `如果文件处理耗时过长，可在「设置 → 文件管理 → 显示传输总进度」中关闭该功能。`,
                   toggle: true,
                   values: [
                     {
@@ -2542,9 +2369,9 @@ const mapDispatchToProps = (dispatch, _) =>
 
               /// file transfer progress on legacy mode
               if (mtpMode === MTP_MODE.legacy) {
-                bodyText1 = `${Math.floor(activeFileProgress)}% complete of "${
+                bodyText1 = `${Math.floor(activeFileProgress)}% 已完成 · ${
                   springTruncate(currentFile, 45).truncatedText
-                }"`;
+                }`;
                 progressText = `${niceBytes(activeFileSizeSent)} / ${niceBytes(
                   activeFileSize
                 )}`;
@@ -2557,7 +2384,7 @@ const mapDispatchToProps = (dispatch, _) =>
                 progressInfo = [
                   {
                     bodyText1,
-                    bodyText2: `Elapsed: ${elapsedTime} | Progress: ${progressText} @ ${_speed}/sec`,
+                    bodyText2: `用时：${elapsedTime} | 进度：${progressText}（${_speed}/秒）`,
                     variant: `determinate`,
                     percentage: activeFileProgress,
                   },
@@ -2569,13 +2396,13 @@ const mapDispatchToProps = (dispatch, _) =>
                 sessionTransferSpeeds.push(parseFloat(speed));
 
                 // active file progress
-                bodyText1 = `${Math.floor(activeFileProgress)}% complete of "${
+                bodyText1 = `${Math.floor(activeFileProgress)}% 已完成 · ${
                   springTruncate(currentFile, 45).truncatedText
-                }"`;
+                }`;
                 progressText = `${niceBytes(activeFileSizeSent)} / ${niceBytes(
                   activeFileSize
                 )}`;
-                const elapsedTimeText = `Elapsed: ${elapsedTime} | `;
+                const elapsedTimeText = `用时：${elapsedTime} | `;
 
                 progressInfo = [
                   {
@@ -2584,7 +2411,7 @@ const mapDispatchToProps = (dispatch, _) =>
                       !filesPreprocessingBeforeTransfer[direction]
                         ? elapsedTimeText
                         : ''
-                    }Progress: ${progressText} @ ${speed} MB/sec`,
+                    }进度：${progressText}（${speed} MB/秒）`,
                     variant: `determinate`,
                     percentage: activeFileProgress,
                   },
@@ -2597,17 +2424,16 @@ const mapDispatchToProps = (dispatch, _) =>
                   // progress value should be the [totalFileProgress] else [activeFileProgress] will be used
                   windowProgressBar = totalFileProgress / 100;
 
-                  const bodyText1 = `${filesSent} of ${totalFiles} ${getPluralText(
-                    'file',
-                    totalFiles
-                  )} copied | ${Math.floor(totalFileProgress)}% completed`;
+                  const bodyText1 = `已复制 ${filesSent}/${totalFiles} 个文件 | 已完成 ${Math.floor(
+                    totalFileProgress
+                  )}%`;
                   const progressText = `${niceBytes(
                     totalFileSizeSent
                   )} / ${niceBytes(totalFileSize)}`;
 
                   progressInfo.push({
                     bodyText1,
-                    bodyText2: `${elapsedTimeText}Progress: ${progressText}`,
+                    bodyText2: `${elapsedTimeText}进度：${progressText}`,
                     variant: `determinate`,
                     percentage: totalFileProgress,
                   });
@@ -2617,7 +2443,7 @@ const mapDispatchToProps = (dispatch, _) =>
               getCurrentWindow().setProgressBar(windowProgressBar);
               dispatch(
                 setFileTransferProgress({
-                  titleText: `Copying files to ${DEVICES_LABEL[deviceType]}...`,
+                  titleText: `正在将文件复制到${DEVICES_LABEL[deviceType]}…`,
                   bottomText: null,
                   toggle: true,
                   values: progressInfo,
@@ -2775,6 +2601,4 @@ const mapStateToProps = (state, _) => {
 export default withReducer(
   'Home',
   reducers
-)(
-  connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(FileExplorer))
-);
+)(connect(mapStateToProps, mapDispatchToProps)(FileExplorer));

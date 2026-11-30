@@ -22,7 +22,7 @@ class KeyboardShortcutsPage extends Component {
           <title>{KEYBOARD_SHORTCUTS_PAGE_TITLE}</title>
         </Helmet>
         <Typography variant="h6" color="secondary">
-          Keyboard Shortcuts
+          键盘快捷键
         </Typography>
         <div className={styles.body}>
           <KeyboadShortcuts />

@@ -2,7 +2,7 @@
 
 import './services/sentry/index';
 
-import { app, BrowserWindow, ipcMain, nativeTheme } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme, session } from 'electron';
 import electronIs from 'electron-is';
 import usbDetect from 'usb-detection';
 import process from 'process';
@@ -19,12 +19,7 @@ import { nonBootableDeviceWindow } from './helpers/createWindows';
 import { APP_TITLE } from './constants/meta';
 import { isPackaged } from './utils/isPackaged';
 import { getWindowBackgroundColor } from './helpers/windowHelper';
-import {
-  APP_THEME_MODE_TYPE,
-  DEVICE_TYPE,
-  MTP_MODE,
-  USB_HOTPLUG_EVENTS,
-} from './enums';
+import { DEVICE_TYPE, MTP_MODE, USB_HOTPLUG_EVENTS } from './enums';
 import fileExplorerController from './data/file-explorer/controllers/FileExplorerController';
 import { getEnablePrereleaseUpdatesSetting } from './helpers/settings';
 import { getRemoteWindow } from './helpers/remoteWindowHelpers';
@@ -103,17 +98,15 @@ function fixSettings() {
 }
 
 async function installExtensions() {
-  const {
-    default: installExtension,
-    REDUX_DEVTOOLS,
-    REACT_DEVELOPER_TOOLS,
-  } = await import('electron-devtools-installer');
+  const { installExtension, REDUX_DEVTOOLS, REACT_DEVELOPER_TOOLS } =
+    await import('electron-devtools-installer');
 
   const forceDownload = !!process.env.UPGRADE_EXTENSIONS;
   const extensions = [REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS];
 
   return installExtension(extensions, {
     forceDownload,
+    session: session.defaultSession.extensions,
   }).catch((err) =>
     log.error(
       `An extension error occurred: ${err}`,
@@ -360,20 +353,8 @@ if (!isDeviceBootable) {
   });
 
   nativeTheme.on('updated', () => {
-    const setting = settingsStorage.getItems(['appThemeMode']);
-
-    // if the app theme is 'auto' and if the os theme has changed
-    // then refresh the app theme
-    if (setting.appThemeMode !== APP_THEME_MODE_TYPE.auto) {
-      return;
-    }
-
-    if (!mainWindow) {
-      return;
-    }
-
-    mainWindow?.webContents?.send('nativeThemeUpdated', {
-      shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
+    BrowserWindow.getAllWindows().forEach((window) => {
+      window.webContents.send('nativeThemeUpdated');
     });
   });
 }

@@ -75,7 +75,7 @@ class Onboarding extends PureComponent {
             color="primary"
             className={styles.btnPositive}
           >
-            Close
+            关闭
           </Button>
         </DialogActions>
       </Dialog>

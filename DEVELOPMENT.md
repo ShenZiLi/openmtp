@@ -4,25 +4,15 @@ Build, package, publish and debug instructions for OpenMTP. For the app itself, 
 
 ## Building from Source
 
-Requirements: [Node.js v16](https://nodejs.org/en/download/ 'Install Node.js v16'), [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git 'Install Git') and [Yarn package manager](https://yarnpkg.com/lang/en/docs/install/ 'Install Yarn package manager')
-
-### Clone
+Use Node.js 24, Git, and Yarn Classic 1.22.22. On macOS, install the Xcode Command Line Tools for native dependencies.
 
 ```shell
-$ git clone https://github.com/ganeshrvel/openmtp.git
-
-$ cd openmtp
-
-# install yarn
-npm install -g yarn
-
-# install sentry cli
-npm -g i @sentry/cli
+git clone https://github.com/ganeshrvel/openmtp.git
+cd openmtp
+corepack yarn install --frozen-lockfile
 ```
 
-```shell
-$ yarn
-```
+If you already have Yarn Classic 1.22.22 on your PATH, use `yarn` directly. Install Sentry CLI separately when uploading debug symbols for a release.
 
 ### Run
 
@@ -171,7 +161,7 @@ $ yarn package-all
 
 ### Technical Features
 
-- Built using Electron v17 and React v18
+- Built using Electron 44 and React 17
 - Loadables, Dynamic Reducer Injection, Selectors for code splitting and performance optimization
 - Hot module reload (HMR) for instant feedback
 - Built-in error logging and profile/settings management

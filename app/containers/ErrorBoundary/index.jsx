@@ -64,7 +64,7 @@ class ErrorBoundary extends Component {
             className={styles.goBackBtn}
             onClick={this._handleReload}
           >
-            Reload The App
+            重新加载应用
           </Button>
         </div>
       );

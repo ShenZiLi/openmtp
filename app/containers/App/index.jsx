@@ -25,7 +25,7 @@ import {
   makeAppThemeModeSettings,
   makeMtpMode,
 } from '../Settings/selectors';
-import { getAppThemeMode } from '../../helpers/theme';
+import { getAppThemeMode, getNativeTheme } from '../../helpers/theme';
 import { getMainWindowRendererProcess } from '../../helpers/windowHelper';
 import { log } from '../../utils/log';
 import { makeMtpDevice, makeMtpStoragesList } from '../HomePage/selectors';
@@ -86,7 +86,12 @@ class App extends Component {
     const { appThemeModeSettings } = this.props;
     const appThemeMode = getAppThemeMode(appThemeModeSettings);
 
-    return createMuiTheme(materialUiTheme({ appThemeMode }));
+    return createMuiTheme(
+      materialUiTheme({
+        appThemeMode,
+        reduceTransparency: getNativeTheme()?.prefersReducedTransparency,
+      })
+    );
   };
 
   setFreshInstall() {

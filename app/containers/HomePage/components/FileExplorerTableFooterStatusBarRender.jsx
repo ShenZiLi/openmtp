@@ -4,7 +4,6 @@ import { faMobile, faLaptop } from '@fortawesome/free-solid-svg-icons';
 import { withStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import { styles } from '../styles/FileExplorerTableFooterStatusBarRender';
-import { getPluralText } from '../../../utils/funcs';
 import { DEVICE_TYPE } from '../../../enums';
 import { DEVICES_LABEL } from '../../../constants';
 
@@ -79,22 +78,10 @@ class FileExplorerTableFooterStatusBarRender extends PureComponent {
         <Typography variant="caption" className={styles.bodyWrapper}>
           <RenderDeviceName />
 
-          {selectedTotal > 0 ? (
-            <Fragment>{`${selectedTotal} of ${total} selected`}</Fragment>
-          ) : (
-            <Fragment>{`${total} ${getPluralText(
-              'item',
-              total
-            )} (${directories} ${getPluralText(
-              'directory',
-              directories,
-              'directories'
-            )}, ${files} ${getPluralText('file', files)})`}</Fragment>
-          )}
-          {`, ${fileTransferClipboardLength} ${getPluralText(
-            'item',
-            fileTransferClipboardLength
-          )} in clipboard`}
+          {selectedTotal > 0
+            ? `已选 ${selectedTotal} 项，共 ${total} 项`
+            : `共 ${total} 项（${directories} 个文件夹，${files} 个文件）`}
+          {`，剪贴板中有 ${fileTransferClipboardLength} 项`}
         </Typography>
       </div>
     );

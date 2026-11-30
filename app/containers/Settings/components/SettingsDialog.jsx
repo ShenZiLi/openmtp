@@ -1,23 +1,12 @@
 import React, { PureComponent } from 'react';
-import { ipcRenderer } from 'electron';
 import electronIs from 'electron-is';
 import classNames from 'classnames';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Typography from '@material-ui/core/Typography';
 import Button from '@material-ui/core/Button';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import Radio from '@material-ui/core/Radio';
 import Dialog from '@material-ui/core/Dialog';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogContent from '@material-ui/core/DialogContent';
-import Paper from '@material-ui/core/Paper';
-import Switch from '@material-ui/core/Switch';
-import FormControl from '@material-ui/core/FormControl';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import { DEVICES_LABEL } from '../../../constants';
-import SettingsDialogTabContainer from './SettingsDialogTabContainer';
+import SettingsRow from './SettingsRow';
+import SettingsSwitch from './SettingsSwitch';
+import ThemeThumb from './ThemeThumb';
+import { DEVICES_LABEL, MTP_MODE_LABELS } from '../../../constants';
 import {
   DEVICE_TYPE,
   FILE_EXPLORER_VIEW_TYPE,
@@ -25,11 +14,24 @@ import {
   MTP_MODE,
   FILE_TRANSFER_DIRECTION,
 } from '../../../enums';
-import { capitalize, isPrereleaseVersion } from '../../../utils/funcs';
-import { IpcEvents } from '../../../services/ipc-events/IpcEventType';
+import { isPrereleaseVersion } from '../../../utils/funcs';
 import { isKalamModeSupported } from '../../../helpers/binaries';
 
 const isMas = electronIs.mas();
+
+// 标签页定义，[isMasHidePosition] 对应的项在 MAS 构建中隐藏
+const TAB_DEFS = [
+  { key: `general`, label: `通用` },
+  { key: `files`, label: `文件管理` },
+  { key: `updates`, label: `更新` },
+];
+
+// 外观模式选项
+const THEME_OPTIONS = [
+  { value: APP_THEME_MODE_TYPE.light, label: `浅色` },
+  { value: APP_THEME_MODE_TYPE.dark, label: `深色` },
+  { value: APP_THEME_MODE_TYPE.auto, label: `跟随系统` },
+];
 
 export default class SettingsDialog extends PureComponent {
   constructor(props) {
@@ -42,595 +44,532 @@ export default class SettingsDialog extends PureComponent {
     this.isMasHidePosition = 1;
   }
 
-  _handleTabChange = (event, index) => {
+  _handleTabChange = (index) => {
     this.setState({
       tabIndex: index,
     });
   };
 
-  shoudThisTabHeadRender = (position) => {
-    return !(isMas && this.isMasHidePosition === position);
+  _handleCloseClick = () => {
+    const { onDialogBoxCloseBtnClick } = this.props;
+
+    onDialogBoxCloseBtnClick({
+      confirm: false,
+    });
   };
 
-  tabBodyRenderTabIndex = (position) => {
-    if (isMas && this.isMasHidePosition === position) {
-      return null;
-    }
-
-    if (isMas && position > this.isMasHidePosition) {
-      return position - 1 < 1 ? 0 : position - 1;
-    }
-
-    return position;
+  // MAS 构建下隐藏指定位置的标签页
+  _getVisibleTabs = () => {
+    return TAB_DEFS.filter((_, position) => {
+      return !(isMas && this.isMasHidePosition === position);
+    });
   };
 
-  render() {
+  _renderTabs = () => {
+    const { styles } = this.props;
+    const { tabIndex } = this.state;
+    const visibleTabs = this._getVisibleTabs();
+
+    return (
+      <div className={styles.segWrap}>
+        <div className={styles.seg} role="tablist" aria-label="设置分类">
+          {visibleTabs.map((tab, index) => {
+            const isActive = index === tabIndex;
+
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={classNames(styles.segBtn, {
+                  [styles.segBtnActive]: isActive,
+                })}
+                onClick={() => this._handleTabChange(index)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  _renderThemeOptions = () => {
+    const { styles, appThemeMode, onAppThemeModeChange } = this.props;
+
+    return (
+      <div className={styles.card}>
+        <div className={styles.optGrid} role="radiogroup" aria-label="外观">
+          {THEME_OPTIONS.map((option) => {
+            const isActive = appThemeMode === option.value;
+
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                className={classNames(styles.opt, {
+                  [styles.optActive]: isActive,
+                })}
+                onClick={(event) => onAppThemeModeChange(event, option.value)}
+              >
+                <span className={styles.optThumb}>
+                  <ThemeThumb mode={option.value} />
+                </span>
+                <span className={styles.optLabel}>{option.label}</span>
+                <span
+                  className={classNames(styles.optCheck, {
+                    [styles.optCheckVisible]: isActive,
+                  })}
+                  aria-hidden="true"
+                >
+                  ✓
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  _renderRadioRow = ({ value, label, currentValue, badge, onSelect }) => {
+    return (
+      <SettingsRow
+        key={value}
+        radio
+        active={currentValue === value}
+        badge={badge}
+        title={label}
+        onClick={() => onSelect(value)}
+      />
+    );
+  };
+
+  _renderGeneralTab = () => {
     const {
-      open,
+      styles,
+      mtpMode,
+      enableUsbHotplug,
+      onMtpModeChange,
+      onEnableUsbHotplug,
+    } = this.props;
+
+    const showMtpModeSelection = isKalamModeSupported();
+
+    return (
+      <React.Fragment>
+        <div className={styles.groupLabel}>外观</div>
+        {this._renderThemeOptions()}
+
+        <div className={styles.groupLabel}>连接</div>
+        <div className={styles.card}>
+          {showMtpModeSelection ? (
+            <React.Fragment>
+              {this._renderRadioRow({
+                value: MTP_MODE.kalam,
+                label: MTP_MODE_LABELS[MTP_MODE.kalam],
+                badge: `推荐`,
+                currentValue: mtpMode,
+                onSelect: (value) =>
+                  onMtpModeChange(null, value, DEVICE_TYPE.mtp),
+              })}
+              {this._renderRadioRow({
+                value: MTP_MODE.legacy,
+                label: MTP_MODE_LABELS[MTP_MODE.legacy],
+                currentValue: mtpMode,
+                onSelect: (value) =>
+                  onMtpModeChange(null, value, DEVICE_TYPE.mtp),
+              })}
+            </React.Fragment>
+          ) : null}
+
+          <SettingsRow
+            title="自动检测设备"
+            description="连接 USB 时自动识别手机，无需手动刷新"
+            control={
+              <SettingsSwitch
+                checked={enableUsbHotplug}
+                onChange={(event) =>
+                  onEnableUsbHotplug(event, !enableUsbHotplug)
+                }
+                inputProps={{ 'aria-label': `自动检测设备` }}
+              />
+            }
+          />
+        </div>
+      </React.Fragment>
+    );
+  };
+
+  _renderFilesTab = () => {
+    const {
+      styles,
       freshInstall,
       hideHiddenFiles,
       fileExplorerListingType,
-      appThemeMode,
-      styles,
-      enableAutoUpdateCheck,
-      enableBackgroundAutoUpdate,
-      enablePrereleaseUpdates,
-      enableAnalytics,
+      showDirectoriesFirst,
       enableStatusBar,
       showLocalPane,
       showLocalPaneOnLeftSide,
-      showDirectoriesFirst,
-      mtpMode,
       filesPreprocessingBeforeTransfer,
-      onAnalyticsChange,
       onHiddenFilesChange,
       onFileExplorerListingType,
-      onDialogBoxCloseBtnClick,
-      onAutoUpdateCheckChange,
-      onEnableBackgroundAutoUpdateChange,
-      onPrereleaseUpdatesChange,
+      onShowDirectoriesFirstChange,
       onStatusBarChange,
-      onAppThemeModeChange,
       onShowLocalPaneChange,
       onShowLocalPaneOnLeftSideChange,
-      onShowDirectoriesFirstChange,
-      onMtpModeChange,
       onFilesPreprocessingBeforeTransferChange,
-      onEnableUsbHotplug,
-      enableUsbHotplug,
     } = this.props;
-
-    const { tabIndex } = this.state;
 
     const hideHiddenFilesLocal = hideHiddenFiles[DEVICE_TYPE.local];
     const hideHiddenFilesMtp = hideHiddenFiles[DEVICE_TYPE.mtp];
 
-    const fileExplorerListingTypeLocalGrid =
+    const listingTypeLocalGrid =
       fileExplorerListingType[DEVICE_TYPE.local] ===
       FILE_EXPLORER_VIEW_TYPE.grid;
-    const fileExplorerListingTypeMtpGrid =
+    const listingTypeMtpGrid =
       fileExplorerListingType[DEVICE_TYPE.mtp] === FILE_EXPLORER_VIEW_TYPE.grid;
 
-    const showMtpModeSelection = isKalamModeSupported();
+    const progressOnDownload =
+      filesPreprocessingBeforeTransfer[FILE_TRANSFER_DIRECTION.download];
+    const progressOnUpload =
+      filesPreprocessingBeforeTransfer[FILE_TRANSFER_DIRECTION.upload];
+
+    return (
+      <React.Fragment>
+        <div className={styles.groupLabel}>浏览与显示</div>
+        <div className={styles.card}>
+          <SettingsRow
+            title="显示隐藏文件"
+            control={
+              <React.Fragment>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.local]}
+                  </span>
+                  <SettingsSwitch
+                    checked={!hideHiddenFilesLocal}
+                    onChange={(event) =>
+                      onHiddenFilesChange(
+                        event,
+                        !hideHiddenFilesLocal,
+                        DEVICE_TYPE.local
+                      )
+                    }
+                    inputProps={{ 'aria-label': `电脑显示隐藏文件` }}
+                  />
+                </span>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.mtp]}
+                  </span>
+                  <SettingsSwitch
+                    checked={!hideHiddenFilesMtp}
+                    onChange={(event) =>
+                      onHiddenFilesChange(
+                        event,
+                        !hideHiddenFilesMtp,
+                        DEVICE_TYPE.mtp
+                      )
+                    }
+                    inputProps={{ 'aria-label': `手机显示隐藏文件` }}
+                  />
+                </span>
+              </React.Fragment>
+            }
+          />
+
+          <SettingsRow
+            title="使用网格视图"
+            control={
+              <React.Fragment>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.local]}
+                  </span>
+                  <SettingsSwitch
+                    checked={listingTypeLocalGrid}
+                    onChange={(event) =>
+                      onFileExplorerListingType(
+                        event,
+                        listingTypeLocalGrid
+                          ? FILE_EXPLORER_VIEW_TYPE.list
+                          : FILE_EXPLORER_VIEW_TYPE.grid,
+                        DEVICE_TYPE.local
+                      )
+                    }
+                    inputProps={{ 'aria-label': `电脑使用网格视图` }}
+                  />
+                </span>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.mtp]}
+                  </span>
+                  <SettingsSwitch
+                    checked={listingTypeMtpGrid}
+                    onChange={(event) =>
+                      onFileExplorerListingType(
+                        event,
+                        listingTypeMtpGrid
+                          ? FILE_EXPLORER_VIEW_TYPE.list
+                          : FILE_EXPLORER_VIEW_TYPE.grid,
+                        DEVICE_TYPE.mtp
+                      )
+                    }
+                    inputProps={{ 'aria-label': `手机使用网格视图` }}
+                  />
+                </span>
+              </React.Fragment>
+            }
+          />
+
+          <SettingsRow
+            title="文件夹排在前面"
+            control={
+              <SettingsSwitch
+                checked={showDirectoriesFirst}
+                onChange={(event) =>
+                  onShowDirectoriesFirstChange(event, !showDirectoriesFirst)
+                }
+                inputProps={{ 'aria-label': `文件夹排在前面` }}
+              />
+            }
+          />
+        </div>
+
+        <div className={styles.groupLabel}>传输</div>
+        <div className={styles.card}>
+          <SettingsRow
+            title="显示传输总进度"
+            description="需先扫描待复制文件，文件较多时可能要几秒到几分钟"
+            control={
+              <React.Fragment>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.local]}
+                  </span>
+                  <SettingsSwitch
+                    checked={progressOnDownload}
+                    onChange={(event) =>
+                      onFilesPreprocessingBeforeTransferChange(
+                        event,
+                        !progressOnDownload,
+                        FILE_TRANSFER_DIRECTION.download
+                      )
+                    }
+                    inputProps={{ 'aria-label': `传到电脑时显示总进度` }}
+                  />
+                </span>
+                <span className={styles.mini}>
+                  <span className={styles.miniLabel}>
+                    {DEVICES_LABEL[DEVICE_TYPE.mtp]}
+                  </span>
+                  <SettingsSwitch
+                    checked={progressOnUpload}
+                    onChange={(event) =>
+                      onFilesPreprocessingBeforeTransferChange(
+                        event,
+                        !progressOnUpload,
+                        FILE_TRANSFER_DIRECTION.upload
+                      )
+                    }
+                    inputProps={{ 'aria-label': `传到手机时显示总进度` }}
+                  />
+                </span>
+              </React.Fragment>
+            }
+          />
+        </div>
+
+        {freshInstall ? (
+          <div className={styles.tip}>
+            ● 使用右侧开关启用或关闭选项。
+            <br />● 向下滚动查看更多设置。
+          </div>
+        ) : null}
+
+        <div className={styles.groupLabel}>界面布局</div>
+        <div className={styles.card}>
+          <SettingsRow
+            title="显示状态栏"
+            control={
+              <SettingsSwitch
+                checked={enableStatusBar}
+                onChange={(event) => onStatusBarChange(event, !enableStatusBar)}
+                inputProps={{ 'aria-label': `显示状态栏` }}
+              />
+            }
+          />
+
+          <SettingsRow
+            title="显示本地磁盘面板"
+            description="可从访达拖入文件到手机面板"
+            control={
+              <SettingsSwitch
+                checked={showLocalPane}
+                onChange={(event) =>
+                  onShowLocalPaneChange(event, !showLocalPane)
+                }
+                inputProps={{ 'aria-label': `显示本地磁盘面板` }}
+              />
+            }
+          />
+
+          <SettingsRow
+            title="在左侧显示本地磁盘面板"
+            description={showLocalPane ? null : `请先开启「显示本地磁盘面板」`}
+            disabled={!showLocalPane}
+            control={
+              <SettingsSwitch
+                checked={showLocalPaneOnLeftSide}
+                disabled={!showLocalPane}
+                onChange={(event) =>
+                  onShowLocalPaneOnLeftSideChange(
+                    event,
+                    !showLocalPaneOnLeftSide
+                  )
+                }
+                inputProps={{ 'aria-label': `在左侧显示本地磁盘面板` }}
+              />
+            }
+          />
+        </div>
+      </React.Fragment>
+    );
+  };
+
+  _renderUpdatesTab = () => {
+    const {
+      styles,
+      enableAutoUpdateCheck,
+      enableBackgroundAutoUpdate,
+      enablePrereleaseUpdates,
+      onAutoUpdateCheckChange,
+      onEnableBackgroundAutoUpdateChange,
+      onPrereleaseUpdatesChange,
+    } = this.props;
+
+    const prereleaseLocked = isPrereleaseVersion();
+
+    return (
+      <React.Fragment>
+        <div className={styles.groupLabel}>更新</div>
+        <div className={styles.card}>
+          <SettingsRow
+            title="自动检查更新"
+            control={
+              <SettingsSwitch
+                checked={enableAutoUpdateCheck}
+                onChange={(event) =>
+                  onAutoUpdateCheckChange(event, !enableAutoUpdateCheck)
+                }
+                inputProps={{ 'aria-label': `自动检查更新` }}
+              />
+            }
+          />
+
+          <SettingsRow
+            title="自动下载可用更新"
+            badge="推荐"
+            description={
+              enableAutoUpdateCheck
+                ? `下载完成后在下次启动时安装`
+                : `请先开启「自动检查更新」`
+            }
+            disabled={!enableAutoUpdateCheck}
+            control={
+              <SettingsSwitch
+                checked={enableBackgroundAutoUpdate}
+                disabled={!enableAutoUpdateCheck}
+                onChange={(event) =>
+                  onEnableBackgroundAutoUpdateChange(
+                    event,
+                    !enableBackgroundAutoUpdate
+                  )
+                }
+                inputProps={{ 'aria-label': `自动下载可用更新` }}
+              />
+            }
+          />
+
+          <SettingsRow
+            title="测试版更新渠道"
+            description={
+              prereleaseLocked
+                ? `当前已是测试版，无法切换`
+                : `可提前体验新功能，但可能遇到崩溃`
+            }
+            disabled={prereleaseLocked}
+            control={
+              <SettingsSwitch
+                checked={enablePrereleaseUpdates}
+                disabled={prereleaseLocked}
+                onChange={(event) =>
+                  onPrereleaseUpdatesChange(event, !enablePrereleaseUpdates)
+                }
+                inputProps={{ 'aria-label': `测试版更新渠道` }}
+              />
+            }
+          />
+        </div>
+      </React.Fragment>
+    );
+  };
+
+  _renderActivePanel = () => {
+    const { tabIndex } = this.state;
+    const visibleTabs = this._getVisibleTabs();
+    const safeIndex = Math.min(tabIndex, visibleTabs.length - 1);
+    const activeKey = visibleTabs[safeIndex].key;
+
+    switch (activeKey) {
+      case `files`:
+        return this._renderFilesTab();
+
+      case `updates`:
+        return this._renderUpdatesTab();
+
+      default:
+        return this._renderGeneralTab();
+    }
+  };
+
+  render() {
+    const { open, styles } = this.props;
 
     return (
       <Dialog
         open={open}
         fullWidth
         maxWidth="sm"
-        aria-labelledby="settings-dialogbox"
+        aria-labelledby="settings-dialogbox-heading"
         disableEscapeKeyDown={false}
-        onEscapeKeyDown={() =>
-          onDialogBoxCloseBtnClick({
-            confirm: false,
-          })
-        }
+        PaperProps={{ className: styles.paper }}
+        onEscapeKeyDown={this._handleCloseClick}
       >
-        <Typography variant="h5" className={styles.title}>
-          Settings
-        </Typography>
-        <DialogContent>
-          <Tabs
-            className={styles.tabHeadingWrapper}
-            value={tabIndex}
-            onChange={this._handleTabChange}
-            indicatorColor="secondary"
-            textColor="secondary"
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            {this.shoudThisTabHeadRender(0) && (
-              <Tab label="General" className={styles.tab} />
-            )}
-            {this.shoudThisTabHeadRender(1) && (
-              <Tab label="File Manager" className={styles.tab} />
-            )}
-            {this.shoudThisTabHeadRender(2) && (
-              <Tab label="Updates" className={styles.tab} />
-            )}
-            {this.shoudThisTabHeadRender(3) && (
-              <Tab label="Privacy" className={styles.tab} />
-            )}
-          </Tabs>
+        <div className={styles.head}>
+          <div id="settings-dialogbox-heading" className={styles.heading}>
+            {`设置`}
+          </div>
+        </div>
 
-          {/* ----- General Tab ----- */}
-          <FormControl component="fieldset" className={styles.fieldset}>
-            {tabIndex === this.tabBodyRenderTabIndex(0) && (
-              <SettingsDialogTabContainer>
-                <div className={styles.tabContainer}>
-                  <FormGroup>
-                    <Typography variant="subtitle2" className={styles.subtitle}>
-                      Theme
-                    </Typography>
-                    <RadioGroup
-                      aria-label="app-theme-mode"
-                      name="app-theme-mode"
-                      value={appThemeMode}
-                      onChange={onAppThemeModeChange}
-                    >
-                      <FormControlLabel
-                        value={APP_THEME_MODE_TYPE.light}
-                        control={<Radio />}
-                        label="Light"
-                      />
-                      <FormControlLabel
-                        value={APP_THEME_MODE_TYPE.dark}
-                        control={<Radio />}
-                        label="Dark"
-                      />
-                      <FormControlLabel
-                        value={APP_THEME_MODE_TYPE.auto}
-                        control={<Radio />}
-                        label="Auto"
-                      />
-                    </RadioGroup>
+        {this._renderTabs()}
 
-                    {showMtpModeSelection && (
-                      <>
-                        <Typography
-                          variant="subtitle2"
-                          className={`${styles.subtitle}  ${styles.fmSettingsStylesFix}`}
-                        >
-                          MTP Mode
-                        </Typography>
-                        <RadioGroup
-                          aria-label="app-theme-mode"
-                          name="app-theme-mode"
-                          value={mtpMode}
-                          onChange={(e, value) =>
-                            onMtpModeChange(e, value, DEVICE_TYPE.mtp)
-                          }
-                        >
-                          <FormControlLabel
-                            value={MTP_MODE.kalam}
-                            control={<Radio />}
-                            label={capitalize(MTP_MODE.kalam)}
-                          />
-                          <FormControlLabel
-                            value={MTP_MODE.legacy}
-                            control={<Radio />}
-                            label={capitalize(MTP_MODE.legacy)}
-                          />
-                        </RadioGroup>
-                      </>
-                    )}
+        <div className={styles.body}>{this._renderActivePanel()}</div>
 
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Enable auto device detection (USB Hotplug)
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enableUsbHotplug}
-                          onChange={(e) =>
-                            onEnableUsbHotplug(e, !enableUsbHotplug)
-                          }
-                        />
-                      }
-                      label={enableUsbHotplug ? `Enabled` : `Disabled`}
-                    />
-                  </FormGroup>
-                </div>
-              </SettingsDialogTabContainer>
-            )}
-
-            {/* ----- File Manager Tab ----- */}
-            {tabIndex === this.tabBodyRenderTabIndex(1) && (
-              <SettingsDialogTabContainer>
-                <div className={styles.tabContainer}>
-                  <FormGroup>
-                    <Typography variant="subtitle2" className={styles.subtitle}>
-                      Show hidden files
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={!hideHiddenFilesLocal}
-                          onChange={(e) =>
-                            onHiddenFilesChange(
-                              e,
-                              !hideHiddenFilesLocal,
-                              DEVICE_TYPE.local
-                            )
-                          }
-                        />
-                      }
-                      label={DEVICES_LABEL[DEVICE_TYPE.local]}
-                    />
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={!hideHiddenFilesMtp}
-                          onChange={(e) =>
-                            onHiddenFilesChange(
-                              e,
-                              !hideHiddenFilesMtp,
-                              DEVICE_TYPE.mtp
-                            )
-                          }
-                        />
-                      }
-                      label={DEVICES_LABEL[DEVICE_TYPE.mtp]}
-                    />
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      View as grid
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={fileExplorerListingTypeLocalGrid}
-                          onChange={(e) =>
-                            onFileExplorerListingType(
-                              e,
-                              fileExplorerListingTypeLocalGrid
-                                ? FILE_EXPLORER_VIEW_TYPE.list
-                                : FILE_EXPLORER_VIEW_TYPE.grid,
-                              DEVICE_TYPE.local
-                            )
-                          }
-                        />
-                      }
-                      label={DEVICES_LABEL[DEVICE_TYPE.local]}
-                    />
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={fileExplorerListingTypeMtpGrid}
-                          onChange={(e) =>
-                            onFileExplorerListingType(
-                              e,
-                              fileExplorerListingTypeMtpGrid
-                                ? FILE_EXPLORER_VIEW_TYPE.list
-                                : FILE_EXPLORER_VIEW_TYPE.grid,
-                              DEVICE_TYPE.mtp
-                            )
-                          }
-                        />
-                      }
-                      label={DEVICES_LABEL[DEVICE_TYPE.mtp]}
-                    />
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Display overall progress on the file transfer screen
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={
-                            filesPreprocessingBeforeTransfer[
-                              FILE_TRANSFER_DIRECTION.download
-                            ]
-                          }
-                          onChange={(e) =>
-                            onFilesPreprocessingBeforeTransferChange(
-                              e,
-                              !filesPreprocessingBeforeTransfer[
-                                FILE_TRANSFER_DIRECTION.download
-                              ],
-                              FILE_TRANSFER_DIRECTION.download
-                            )
-                          }
-                        />
-                      }
-                      label={`To ${DEVICES_LABEL[DEVICE_TYPE.local]}`}
-                    />
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={
-                            filesPreprocessingBeforeTransfer[
-                              FILE_TRANSFER_DIRECTION.upload
-                            ]
-                          }
-                          onChange={(e) =>
-                            onFilesPreprocessingBeforeTransferChange(
-                              e,
-                              !filesPreprocessingBeforeTransfer[
-                                FILE_TRANSFER_DIRECTION.upload
-                              ],
-                              FILE_TRANSFER_DIRECTION.upload
-                            )
-                          }
-                        />
-                      }
-                      label={`To ${DEVICES_LABEL[DEVICE_TYPE.mtp]}`}
-                    />
-
-                    {freshInstall ? (
-                      <Paper
-                        className={`${styles.onboardingPaper}`}
-                        elevation={0}
-                      >
-                        <Typography
-                          component="p"
-                          className={`${styles.onboardingPaperBody}`}
-                        >
-                          <span className={`${styles.onboardingPaperBodyItem}`}>
-                            &#9679;&nbsp;Use the toggles to enable or disable an
-                            item.
-                          </span>
-                          <span className={`${styles.onboardingPaperBodyItem}`}>
-                            &#9679;&nbsp;Scroll down for more Settings.
-                          </span>
-                        </Typography>
-                      </Paper>
-                    ) : null}
-
-                    <Typography variant="caption">
-                      Note: To fetch the total transfer information, the files
-                      need to be processed first. It may take a few seconds to a
-                      few minutes depending on the total number of files to be
-                      copied.
-                    </Typography>
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Show directories first
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={showDirectoriesFirst}
-                          onChange={(e) =>
-                            onShowDirectoriesFirstChange(
-                              e,
-                              !showDirectoriesFirst
-                            )
-                          }
-                        />
-                      }
-                      label={showDirectoriesFirst ? `Enabled` : `Disabled`}
-                    />
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Show status bar
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enableStatusBar}
-                          onChange={(e) =>
-                            onStatusBarChange(e, !enableStatusBar)
-                          }
-                        />
-                      }
-                      label={enableStatusBar ? `Enabled` : `Disabled`}
-                    />
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Show Local Disk pane
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={showLocalPane}
-                          onChange={(e) =>
-                            onShowLocalPaneChange(e, !showLocalPane)
-                          }
-                        />
-                      }
-                      label={showLocalPane ? `Enabled` : `Disabled`}
-                    />
-                    <Typography variant="caption">
-                      Note: You can drag files from the Finder into the Mobile
-                      pane but not the other way around.
-                    </Typography>
-
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.fmSettingsStylesFix}`}
-                    >
-                      Show Local Disk pane on the left side
-                    </Typography>
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={showLocalPaneOnLeftSide}
-                          onChange={(e) =>
-                            onShowLocalPaneOnLeftSideChange(
-                              e,
-                              !showLocalPaneOnLeftSide
-                            )
-                          }
-                        />
-                      }
-                      label={showLocalPaneOnLeftSide ? `Enabled` : `Disabled`}
-                    />
-                  </FormGroup>
-                </div>
-              </SettingsDialogTabContainer>
-            )}
-
-            {/* ----- Updates Tab ----- */}
-
-            {tabIndex === this.tabBodyRenderTabIndex(2) && (
-              <SettingsDialogTabContainer>
-                <div className={styles.tabContainer}>
-                  <FormGroup>
-                    <Typography variant="subtitle2" className={styles.subtitle}>
-                      Automatically check for updates
-                    </Typography>
-
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enableAutoUpdateCheck}
-                          onChange={(e) =>
-                            onAutoUpdateCheckChange(e, !enableAutoUpdateCheck)
-                          }
-                        />
-                      }
-                      label={enableAutoUpdateCheck ? `Enabled` : `Disabled`}
-                    />
-                  </FormGroup>
-
-                  <FormGroup>
-                    <Typography variant="subtitle2" className={styles.subtitle}>
-                      Automatically download the new updates when available
-                      (recommended)
-                    </Typography>
-
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enableBackgroundAutoUpdate}
-                          disabled={!enableAutoUpdateCheck}
-                          onChange={(e) =>
-                            onEnableBackgroundAutoUpdateChange(
-                              e,
-                              !enableBackgroundAutoUpdate
-                            )
-                          }
-                        />
-                      }
-                      label={
-                        enableBackgroundAutoUpdate ? `Enabled` : `Disabled`
-                      }
-                    />
-                  </FormGroup>
-
-                  <FormGroup>
-                    <Typography
-                      variant="subtitle2"
-                      className={`${styles.subtitle} ${styles.subtitleMarginFix}`}
-                    >
-                      Enable beta update channel
-                    </Typography>
-
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enablePrereleaseUpdates}
-                          disabled={isPrereleaseVersion()}
-                          onChange={(e) =>
-                            onPrereleaseUpdatesChange(
-                              e,
-                              !enablePrereleaseUpdates
-                            )
-                          }
-                        />
-                      }
-                      label={enablePrereleaseUpdates ? `Enabled` : `Disabled`}
-                    />
-                  </FormGroup>
-                  <Typography variant="caption">
-                    Early access preview of the upcoming features but might
-                    result in crashes.
-                  </Typography>
-                </div>
-              </SettingsDialogTabContainer>
-            )}
-
-            {/* ----- Privacy Tab ----- */}
-
-            {tabIndex === this.tabBodyRenderTabIndex(3) && (
-              <SettingsDialogTabContainer>
-                <div className={styles.tabContainer}>
-                  <FormGroup>
-                    <Typography variant="subtitle2" className={styles.subtitle}>
-                      Enable anonymous usage statistics gathering
-                    </Typography>
-
-                    <FormControlLabel
-                      className={styles.switch}
-                      control={
-                        <Switch
-                          checked={enableAnalytics}
-                          onChange={(e) =>
-                            onAnalyticsChange(e, !enableAnalytics)
-                          }
-                        />
-                      }
-                      label={enableAnalytics ? `Enabled` : `Disabled`}
-                    />
-                    <Typography variant="caption">
-                      We do not gather any kind of personal information and
-                      neither do we sell your data. We use this information only
-                      to improve the User Experience and squash some bugs.&nbsp;
-                      <a
-                        className={styles.a}
-                        onClick={() => {
-                          ipcRenderer.send(
-                            IpcEvents.OPEN_HELP_PRIVACY_POLICY_WINDOW
-                          );
-                        }}
-                      >
-                        Learn more...
-                      </a>
-                    </Typography>
-                  </FormGroup>
-                </div>
-              </SettingsDialogTabContainer>
-            )}
-          </FormControl>
-
-          <FormControl component="fieldset" className={styles.fieldset} />
-        </DialogContent>
-        <DialogActions>
+        <div className={styles.foot}>
           <Button
-            onClick={() =>
-              onDialogBoxCloseBtnClick({
-                confirm: false,
-              })
-            }
-            color="primary"
-            className={classNames(styles.btnPositive)}
+            className={styles.btnPrimary}
+            variant="contained"
+            onClick={this._handleCloseClick}
           >
-            Close
+            {`完成`}
           </Button>
-        </DialogActions>
+        </div>
       </Dialog>
     );
   }

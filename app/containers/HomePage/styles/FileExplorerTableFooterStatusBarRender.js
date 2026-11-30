@@ -1,9 +1,10 @@
 export const styles = (theme) => ({
   root: {
-    padding: '5px 15px 0 15px',
+    padding: '6px 10px',
     width: '100%',
     background: theme.palette.tableHeaderFooterBgColor,
-    height: 30,
+    minHeight: 30,
+    borderTop: `1px solid ${theme.palette.glass.border}`,
     textAlign: 'center',
   },
 

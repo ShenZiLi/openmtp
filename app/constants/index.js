@@ -4,7 +4,7 @@
  */
 
 import { PATHS } from './paths';
-import { DEVICE_TYPE } from '../enums';
+import { DEVICE_TYPE, MTP_MODE } from '../enums';
 
 export const OS_ARCH_TYPE = {
   amd64: 'amd64',
@@ -38,9 +38,14 @@ export const DEVICES_DEFAULT_PATH = {
   [DEVICE_TYPE.local]: PATHS.homeDir,
 };
 
+export const MTP_MODE_LABELS = {
+  [MTP_MODE.kalam]: 'Kalam（快速）',
+  [MTP_MODE.legacy]: 'Legacy（兼容）',
+};
+
 export const DEVICES_LABEL = {
-  [DEVICE_TYPE.mtp]: `Phone`,
-  [DEVICE_TYPE.local]: `Computer`,
+  [DEVICE_TYPE.mtp]: `手机`,
+  [DEVICE_TYPE.local]: `电脑`,
 };
 
 export const FILE_EXPLORER_DEFAULT_FOCUSSED_DEVICE_TYPE = DEVICE_TYPE.local;
@@ -52,10 +57,6 @@ export const AUTO_UPDATE_CHECK_FIREUP_DELAY = 10000; // in ms
 export const FILE_EXPLORER_TABLE_TRUNCATE_MAX_CHARS = 37;
 
 export const FILE_EXPLORER_GRID_TRUNCATE_MAX_CHARS = 20;
-
-export const SUPPORT_PAYPAL_URL = `https://paypal.me/ganeshrvel`;
-
-export const BUY_ME_A_COFFEE_URL = `https://www.buymeacoffee.com/ganeshrvel`;
 
 export const DELETE_KEIS_SMARTSWITCH_URL = `https://farazfazli.medium.com/how-i-reverse-engineered-keis-and-sidesync-and-fixed-mtp-8949acbb1c29`;
 

@@ -30,15 +30,15 @@ class Titlebar extends PureComponent {
             <span className={styles.deviceModel}>
               {`${mtpDevice?.info?.mtpDeviceInfo?.Model} (${selectedStorage?.data?.name}) - `}
             </span>
-            {`${niceBytes(
+            {`可用 ${niceBytes(
               parseInt(selectedStorage?.data.info?.FreeSpaceInBytes ?? 0, 10)
-            )} Free of ${niceBytes(
+            )} / 总计 ${niceBytes(
               parseInt(selectedStorage?.data.info?.MaxCapability ?? 0, 10)
-            )}, ${capitalize(mtpMode)} Mode`}
+            )} · ${capitalize(mtpMode)} 模式`}
           </span>
         ) : (
           <span className={styles.deviceInfo}>
-            {`${capitalize(mtpMode)} Mode`}
+            {`${capitalize(mtpMode)} 模式`}
           </span>
         )}
       </div>

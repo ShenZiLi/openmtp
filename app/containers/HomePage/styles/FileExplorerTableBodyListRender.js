@@ -27,10 +27,11 @@ export const tableCellFileExplorerTableRowsRender = {
   },
 };
 
-export const styles = (_) => {
+export const styles = (theme) => {
   return {
     tableRowSelected: {
-      backgroundColor: 'rgba(41, 121, 255, 0.15) !important',
+      backgroundColor: `${theme.palette.action.selected} !important`,
+      boxShadow: `inset 3px 0 ${theme.palette.secondary.main}`,
     },
     tableCell: tableCellFileExplorerTableRowsRender,
     fileTypeIconWrapper: {

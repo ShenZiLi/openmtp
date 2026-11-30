@@ -6,11 +6,13 @@ import { getRemoteWindow } from './remoteWindowHelpers';
 
 const remote = getRemoteWindow();
 
+export const getNativeTheme = () => remote?.nativeTheme ?? nativeTheme;
+
 // [appThemeModeSettings] is optional
 // if [appThemeModeSettings] is not provided then fetch the theme value from the settings
 export const getAppThemeMode = (appThemeModeSettings) => {
   // compatible with both renderer and main process
-  const { shouldUseDarkColors } = remote?.nativeTheme ?? nativeTheme ?? {};
+  const { shouldUseDarkColors } = getNativeTheme() ?? {};
 
   let _appThemeModeSettings = appThemeModeSettings;
 

@@ -3,8 +3,8 @@ const glob = require('glob');
 const fs = require('fs-extra');
 
 exports.default = async (context) => {
-  // clean the unnecessary locales from packed app
-  const lprojRegEx = /(en)\.lproj/g;
+  // Keep the English and Simplified Chinese macOS resources.
+  const lprojRegEx = /^(?:en|zh_CN)(?:_[A-Z]+)*\.lproj$/;
   const APP_NAME = context.packager.appInfo.productFilename;
   const APP_OUT_DIR = context.appOutDir;
   const PLATFORM = context.packager.platform.name;
